@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundations Review — Intermolecular Forces, Phases & Solids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #16241f;
+    --bg-alt: #1d2f28;
+    --card: #1b2b25;
+    --ink: #f1ede4;
+    --ink-dim: #a9b6ae;
+    --accent: #e8a93e;
+    --accent-dim: #8a6a2e;
+    --correct: #7fa687;
+    --correct-bg: rgba(127,166,135,0.14);
+    --incorrect: #c1554b;
+    --incorrect-bg: rgba(193,85,75,0.14);
+    --rule: rgba(241,237,228,0.16);
+    --grid: rgba(241,237,228,0.045);
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background-color:var(--bg);
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid) 0px, var(--grid) 1px, transparent 1px, transparent 28px),
+      repeating-linear-gradient(90deg, var(--grid) 0px, var(--grid) 1px, transparent 1px, transparent 28px);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  .mono{ font-family:'Space Mono', monospace; }
+  a{ color:inherit; }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:24px;
+    padding:32px clamp(16px,4vw,48px) 20px;
+    border-bottom:1px solid var(--rule);
+    flex-wrap:wrap;
+  }
+  .title-block .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 6px;
+  }
+  .title-block h1{
+    margin:0;
+    font-size:clamp(24px,3.4vw,34px);
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .title-block p{
+    margin:6px 0 0;
+    color:var(--ink-dim);
+    font-size:15px;
+  }
+
+  /* ---------- Gauge (signature element) ---------- */
+  .gauge-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    min-width:150px;
+  }
+  .gauge-wrap svg{ width:150px; height:90px; overflow:visible; }
+  .gauge-readout{
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    color:var(--ink-dim);
+    letter-spacing:.04em;
+  }
+  .gauge-readout strong{ color:var(--ink); }
+  #needle{ transform-origin:75px 78px; transition: transform .5s cubic-bezier(.3,1.4,.4,1); }
+
+  /* ---------- Topic nav ---------- */
+  nav{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    padding:20px clamp(16px,4vw,48px);
+    position:sticky;
+    top:0;
+    background:linear-gradient(var(--bg) 85%, transparent);
+    z-index:10;
+  }
+  nav button{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:.03em;
+    color:var(--ink-dim);
+    background:transparent;
+    border:1px solid var(--rule);
+    border-radius:100px;
+    padding:8px 16px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  nav button:hover{ border-color:var(--accent-dim); color:var(--ink); }
+  nav button.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#1b2b25;
+    font-weight:700;
+  }
+  nav button:focus-visible, button:focus-visible, .choice:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+
+  main{ padding:8px clamp(16px,4vw,48px) 80px; max-width:820px; margin:0 auto; }
+  .topic-section{ display:none; }
+  .topic-section.active{ display:block; animation:fade .25s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .topic-heading{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin:28px 0 18px;
+  }
+  .topic-heading .num{
+    font-family:'Space Mono', monospace;
+    color:var(--accent);
+    font-size:13px;
+  }
+  .topic-heading h2{ margin:0; font-size:20px; font-weight:700; }
+
+  /* ---------- Question cards ---------- */
+  .card{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-left:3px solid var(--accent-dim);
+    border-radius:4px;
+    padding:22px 24px;
+    margin-bottom:18px;
+    position:relative;
+  }
+  .card.correct{ border-left-color:var(--correct); }
+  .card.incorrect{ border-left-color:var(--incorrect); }
+  .tag{
+    position:absolute;
+    top:-10px;
+    left:20px;
+    background:var(--bg);
+    border:1px solid var(--rule);
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    color:var(--ink-dim);
+    padding:2px 8px;
+    border-radius:3px;
+  }
+  .card.challenge .tag{ color:var(--accent); border-color:var(--accent-dim); }
+  .q-text{ margin:6px 0 16px; font-size:16.5px; }
+  .q-text sub{ font-size:.7em; }
+
+  .choices{ display:flex; flex-direction:column; gap:8px; }
+  .choice{
+    text-align:left;
+    font-family:'Source Serif 4', serif;
+    font-size:15px;
+    background:transparent;
+    border:1px solid var(--rule);
+    border-radius:4px;
+    padding:10px 14px;
+    color:var(--ink);
+    cursor:pointer;
+    transition:all .12s ease;
+  }
+  .choice:hover:not(:disabled){ border-color:var(--accent); background:rgba(232,169,62,0.06); }
+  .choice:disabled{ cursor:default; }
+  .choice.is-correct{ border-color:var(--correct); background:var(--correct-bg); }
+  .choice.is-incorrect{ border-color:var(--incorrect); background:var(--incorrect-bg); }
+
+  .feedback{
+    margin-top:14px;
+    padding:12px 14px;
+    border-radius:4px;
+    font-size:14.5px;
+    display:none;
+  }
+  .feedback.show{ display:block; }
+  .feedback.good{ background:var(--correct-bg); border:1px solid var(--correct); }
+  .feedback.bad{ background:var(--incorrect-bg); border:1px solid var(--incorrect); }
+  .feedback .label{ font-family:'Space Mono', monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase; display:block; margin-bottom:4px; }
+  .feedback.good .label{ color:var(--correct); }
+  .feedback.bad .label{ color:var(--incorrect); }
+
+  .reveal-btn{
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:.03em;
+    background:transparent;
+    border:1px solid var(--accent-dim);
+    color:var(--accent);
+    border-radius:4px;
+    padding:9px 16px;
+    cursor:pointer;
+  }
+  .reveal-btn:hover{ background:rgba(232,169,62,0.1); }
+  .solution{
+    display:none;
+    margin-top:16px;
+    padding:16px 18px;
+    background:rgba(232,169,62,0.06);
+    border:1px dashed var(--accent-dim);
+    border-radius:4px;
+    font-size:14.5px;
+  }
+  .solution.show{ display:block; }
+  .solution ol{ margin:6px 0 0; padding-left:20px; }
+  .solution li{ margin-bottom:6px; }
+  .solution .final{ font-family:'Space Mono', monospace; color:var(--accent); }
+
+  footer{
+    text-align:center;
+    padding:24px;
+    color:var(--ink-dim);
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    border-top:1px solid var(--rule);
+  }
+  footer button{
+    background:none; border:none; color:var(--ink-dim); text-decoration:underline;
+    cursor:pointer; font-family:'Space Mono', monospace; font-size:12px;
+  }
+  footer button:hover{ color:var(--accent); }
+
+  @media (max-width:560px){
+    header{ flex-direction:column; align-items:flex-start; }
+    .gauge-wrap{ align-self:center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <p class="eyebrow">AP Chemistry &middot; Test Review</p>
+    <h1>Intermolecular Forces, Phases &amp; Solids</h1>
+    <p>42 problems across 7 topics &mdash; 4 multiple-choice and 2 free-response per topic. Work each one on paper before checking &mdash; the gauge tracks live accuracy on the multiple-choice items.</p>
+  </div>
+  <div class="gauge-wrap">
+    <svg viewBox="0 0 150 90">
+      <path d="M 15 78 A 60 60 0 0 1 135 78" fill="none" stroke="rgba(241,237,228,0.14)" stroke-width="10" stroke-linecap="round"/>
+      <path id="gauge-fill" d="M 15 78 A 60 60 0 0 1 135 78" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+      <g id="needle">
+        <line x1="75" y1="78" x2="75" y2="26" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="75" cy="78" r="5" fill="var(--ink)"/>
+      </g>
+    </svg>
+    <div class="gauge-readout"><strong id="score-num">0</strong> / <span id="score-total">18</span> correct</div>
+  </div>
+</header>
+
+<nav id="topic-nav"></nav>
+<main id="main"></main>
+
+<footer>
+  <button id="reset-btn">reset all progress</button>
+</footer>
+
+<script>
+const TOPICS = [
+  { id:'imf-types', label:'States of Matter & Intermolecular Forces', prefix:'I', questions:[
+    { type:'mcq',
+      q:'Which best describes the relative organization and attractive forces of particles in the three states of matter?',
+      choices:['Particles in a solid are highly ordered with strong, fixed attractive forces; liquid particles are less ordered with weaker (but still significant) attractions allowing movement; gas particles are essentially disordered with negligible attractions','All three states have identical particle spacing; only color changes between them','Gas particles have the strongest attractive forces, which is why they expand to fill their container','Solids have the weakest attractive forces, allowing them to maintain a fixed shape'],
+      correct:0,
+      explanation:'The degree of particle order and the strength of attractive forces between particles decreases from solid to liquid to gas, which is why solids hold a fixed shape, liquids flow but maintain volume, and gases expand to fill any container.'
+    },
+    { type:'mcq',
+      q:'Which intermolecular force is present between ALL molecules, regardless of polarity, arising from temporary, instantaneous dipoles caused by electron motion?',
+      choices:['Dipole-dipole forces','London dispersion forces','Hydrogen bonding','Ion-dipole forces'],
+      correct:1,
+      explanation:'The constant, random motion of electrons momentarily creates small, temporary dipoles capable of inducing dipoles in neighboring molecules. Because every molecule has electrons, every molecule experiences this force, even nonpolar, symmetric ones.'
+    },
+    { type:'mcq',
+      q:'Which of the following molecules would be expected to exhibit hydrogen bonding as its strongest intermolecular force?',
+      choices:['CH<sub>4</sub>','CH<sub>3</sub>F','NH<sub>3</sub>','CO<sub>2</sub>'],
+      correct:2,
+      explanation:'Hydrogen bonding requires a hydrogen atom covalently bonded DIRECTLY to a highly electronegative N, O, or F atom. In NH<sub>3</sub>, H is bonded directly to N, satisfying this requirement. CH<sub>3</sub>F doesn&rsquo;t qualify since its H atoms are bonded to C, not F.'
+    },
+    { type:'mcq',
+      q:'Which intermolecular force is responsible for the strong attraction that allows an ionic compound like NaCl to dissolve in a polar solvent like water?',
+      choices:['London dispersion forces','Dipole-dipole forces','Hydrogen bonding','Ion-dipole forces'],
+      correct:3,
+      explanation:'Ion-dipole forces occur between a charged ion (like Na<sup>+</sup> or Cl<sup>&minus;</sup>) and the partial charges of a polar molecule (like water&rsquo;s &delta;+ H and &delta;&minus; O); this attraction is what allows ionic compounds to dissolve in polar solvents.'
+    },
+    { type:'challenge',
+      q:'For each molecule, identify the STRONGEST intermolecular force present, and briefly justify your answer: (a) CH<sub>4</sub> (b) HF (c) CH<sub>3</sub>Cl (d) a mixture of Mg<sup>2+</sup> ions and water molecules.',
+      solution:`<p>(a) CH<sub>4</sub>: a nonpolar, symmetric molecule with no net dipole &mdash; only <strong>London dispersion forces</strong>, present in all substances.</p>
+      <p>(b) HF: H is bonded directly to F (highly electronegative) &mdash; <strong>hydrogen bonding</strong>, a particularly strong type of dipole-dipole interaction.</p>
+      <p>(c) CH<sub>3</sub>Cl: a polar molecule (net dipole from the C&minus;Cl bond), but no H directly bonded to N/O/F &mdash; <strong>dipole-dipole forces</strong> (not hydrogen bonding, since its H atoms are bonded to C).</p>
+      <p class="final">(d) Mg<sup>2+</sup> and H<sub>2</sub>O: a charged ion interacting with a polar molecule &mdash; <strong>ion-dipole forces</strong>, generally the strongest of these forces since a full ionic charge (not just a partial charge) is involved.</p>`
+    },
+    { type:'challenge',
+      q:'Explain why water (H<sub>2</sub>O, molar mass 18 g/mol) has a significantly higher boiling point (100&deg;C) than methane (CH<sub>4</sub>, molar mass 16 g/mol), even though the two molecules have very similar molar masses.',
+      solution:`<p>Water and methane have nearly identical molar masses, meaning similar London dispersion force contributions. But water is a bent, polar molecule with hydrogen atoms bonded directly to oxygen, allowing it to form hydrogen bonds &mdash; a comparatively strong intermolecular force. Methane is nonpolar and symmetric, held together by ONLY weak London dispersion forces.</p>
+      <p class="final">Because hydrogen bonding is considerably stronger than London dispersion forces alone, far more energy (a higher temperature) is needed to overcome water&rsquo;s intermolecular attractions and vaporize it &mdash; giving water a much higher boiling point despite the similar molar mass.</p>`
+    }
+  ]},
+  { id:'imf-effects', label:'IMF Effects on Physical Properties', prefix:'E', questions:[
+    { type:'mcq',
+      q:'Which correctly ranks these substances in order of INCREASING boiling point, based on their dominant intermolecular force: CH<sub>4</sub> (LDF only), CH<sub>3</sub>Cl (dipole-dipole), CH<sub>3</sub>OH (hydrogen bonding)?',
+      choices:['CH<sub>4</sub> &lt; CH<sub>3</sub>Cl &lt; CH<sub>3</sub>OH','CH<sub>3</sub>OH &lt; CH<sub>3</sub>Cl &lt; CH<sub>4</sub>','CH<sub>3</sub>Cl &lt; CH<sub>4</sub> &lt; CH<sub>3</sub>OH','CH<sub>3</sub>OH &lt; CH<sub>4</sub> &lt; CH<sub>3</sub>Cl'],
+      correct:0,
+      explanation:'Stronger intermolecular forces require more energy (a higher temperature) to overcome during boiling. Since LDF &lt; dipole-dipole &lt; hydrogen bonding in strength, boiling point increases in that same order.'
+    },
+    { type:'mcq',
+      q:'Why does a substance with strong hydrogen bonding (like glycerol) typically have a much HIGHER viscosity than a substance with only weak London dispersion forces (like hexane)?',
+      choices:['Viscosity depends only on molar mass, not intermolecular forces','Stronger intermolecular forces create more resistance to flow, since molecules must overcome these attractions to slide past one another','Hydrogen bonding decreases the overall mass of the liquid, making it flow more slowly','Viscosity is unrelated to intermolecular forces and depends solely on temperature'],
+      correct:1,
+      explanation:'Viscosity measures a liquid&rsquo;s resistance to flow. Stronger intermolecular forces create more resistance as molecules try to slide past each other, making glycerol (hydrogen bonding) much more viscous than hexane (London dispersion forces only).'
+    },
+    { type:'mcq',
+      q:'Surface tension arises because molecules at the surface of a liquid experience _____ compared to molecules in the interior (bulk) of the liquid.',
+      choices:['no intermolecular forces at all','a net outward push away from the liquid','an unequal, net inward pull, since they have no neighboring molecules above them to balance the attractive forces pulling them toward the interior','exactly the same forces in every direction, just like interior molecules'],
+      correct:2,
+      explanation:'Surface molecules only have neighbors beside and below them, so they experience a net inward attraction that pulls the surface into the smallest possible area &mdash; the origin of surface tension. Stronger intermolecular forces produce higher surface tension.'
+    },
+    { type:'mcq',
+      q:'Capillary action depends on the relative strength of adhesive forces (liquid-to-tube) versus cohesive forces (liquid-to-liquid). Which best explains why water rises in a thin glass capillary tube?',
+      choices:['Water&rsquo;s cohesive forces are much stronger than its adhesive forces with glass, pushing it up the tube','Capillary action only occurs in nonpolar liquids','Gravity alone causes water to rise in a thin tube, regardless of intermolecular forces','Water&rsquo;s adhesive forces with the polar glass surface are stronger than its cohesive forces with other water molecules, pulling the liquid up the tube'],
+      correct:3,
+      explanation:'Capillary action with a concave meniscus (as seen for water in glass) occurs when adhesive forces between liquid and container exceed the liquid&rsquo;s own cohesive forces, pulling the liquid up and along the tube&rsquo;s surface.'
+    },
+    { type:'challenge',
+      q:'Rank ethanol (CH<sub>3</sub>CH<sub>2</sub>OH, hydrogen bonding), propane (C<sub>3</sub>H<sub>8</sub>, LDF only), and acetone (CH<sub>3</sub>COCH<sub>3</sub>, dipole-dipole forces) in order of INCREASING viscosity, and justify your ranking using intermolecular force strength. (All three have similar molar masses.)',
+      solution:`<p>Viscosity increases with the strength of intermolecular forces, since stronger attractions create more resistance to molecules sliding past each other.</p>
+      <ul>
+        <li>Propane: only weak London dispersion forces &mdash; least viscous</li>
+        <li>Acetone: moderate dipole-dipole forces &mdash; more viscous than propane</li>
+        <li>Ethanol: hydrogen bonding, the strongest of the three &mdash; most viscous</li>
+      </ul>
+      <p class="final">Increasing viscosity: propane &lt; acetone &lt; ethanol</p>`
+    },
+    { type:'challenge',
+      q:'Mercury does NOT wet glass &mdash; in a glass tube, it forms a convex meniscus and is actually slightly depressed rather than rising, unlike water. Explain this in terms of the relative strength of mercury&rsquo;s cohesive forces (metallic bonding between Hg atoms) versus its adhesive forces with glass.',
+      solution:`<p>Mercury&rsquo;s cohesive forces &mdash; strong metallic bonding between Hg atoms &mdash; are much stronger than its adhesive forces with the glass surface, which are comparatively weak. Because cohesion dominates over adhesion here, mercury atoms are pulled more strongly toward each other than toward the glass.</p>
+      <p class="final">This causes mercury to minimize its contact with the glass surface, producing a convex meniscus and a slight depression of the liquid level, rather than the rise seen with water (where adhesion to glass dominates).</p>`
+    }
+  ]},
+  { id:'vapor', label:'Vapor Pressure & the Clausius-Clapeyron Equation', prefix:'V', questions:[
+    { type:'mcq',
+      q:'Which best describes the relationship between vapor pressure and volatility?',
+      choices:['A substance with a HIGH vapor pressure at a given temperature is highly volatile, meaning it evaporates readily because its intermolecular forces are relatively weak','A substance with a high vapor pressure is NOT volatile, since strong intermolecular forces prevent evaporation','Vapor pressure and volatility are unrelated properties','A substance with a LOW vapor pressure is always more volatile than one with a high vapor pressure'],
+      correct:0,
+      explanation:'High vapor pressure means many molecules have enough energy to escape into the gas phase at that temperature, which requires relatively weak intermolecular forces &mdash; the hallmark of a volatile substance.'
+    },
+    { type:'mcq',
+      q:'The Clausius-Clapeyron equation can be written ln(P) = (&minus;&Delta;H<sub>vap</sub>/R)(1/T) + C. What does a plot of ln(P) vs. 1/T produce, and what does its slope represent?',
+      choices:['A curved, exponential line with slope = &Delta;H<sub>vap</sub> &times; R','A straight line with slope = &minus;&Delta;H<sub>vap</sub>/R','A straight line with slope = +&Delta;H<sub>vap</sub>/R','A straight line whose slope equals the boiling point of the substance'],
+      correct:1,
+      explanation:'This form of the equation matches y = mx + b, with y = ln(P), x = 1/T, and slope m = &minus;&Delta;H<sub>vap</sub>/R &mdash; so plotting ln(P) against 1/T produces a straight line.'
+    },
+    { type:'mcq',
+      q:'Using ln(P<sub>2</sub>/P<sub>1</sub>) = (&minus;&Delta;H<sub>vap</sub>/R)(1/T<sub>2</sub> &minus; 1/T<sub>1</sub>), a liquid has a vapor pressure of 100 mmHg at 298 K and 400 mmHg at 318 K. Calculate &Delta;H<sub>vap</sub>. (R = 8.314 J/mol&middot;K)',
+      choices:['5.46 kJ/mol','109 kJ/mol','54.6 kJ/mol','546 kJ/mol'],
+      correct:2,
+      explanation:'ln(400/100) = 1.386. 1/318 &minus; 1/298 = &minus;2.110&times;10<sup>&minus;4</sup> K<sup>&minus;1</sup>. Solving: 1.386 = (&Delta;H<sub>vap</sub>/8.314)(2.110&times;10<sup>&minus;4</sup>), so &Delta;H<sub>vap</sub> = (1.386)(8.314)/(2.110&times;10<sup>&minus;4</sup>) &asymp; 54,600 J/mol = 54.6 kJ/mol.'
+    },
+    { type:'mcq',
+      q:'A liquid&rsquo;s normal boiling point is defined as the temperature at which:',
+      choices:['its vapor pressure reaches its maximum possible value','all intermolecular forces in the liquid are completely broken','its vapor pressure equals zero','its vapor pressure equals exactly 1 atm (760 mmHg), standard atmospheric pressure'],
+      correct:3,
+      explanation:'Boiling occurs when a liquid&rsquo;s vapor pressure becomes equal to the surrounding atmospheric pressure. The NORMAL boiling point specifically refers to this happening at standard atmospheric pressure, 1 atm (760 mmHg).'
+    },
+    { type:'challenge',
+      q:`The graph below shows a plot of ln(P) versus 1/T for a volatile liquid, based on the Clausius-Clapeyron equation ln(P) = (&minus;&Delta;H<sub>vap</sub>/R)(1/T) + C. The x-axis is in units of &times;10<sup>&minus;3</sup> K<sup>&minus;1</sup>.<br><br><svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:400px;height:auto;display:block;margin:14px auto;">
+        <line x1="60" y1="260" x2="380" y2="260" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="60" y1="260" x2="60" y2="20" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="60" y="275" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="middle">2.0</text>
+        <text x="140" y="275" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="middle">2.5</text>
+        <text x="220" y="275" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="middle">3.0</text>
+        <text x="300" y="275" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="middle">3.5</text>
+        <text x="380" y="275" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="middle">4.0</text>
+        <text x="220" y="294" font-family="Space Mono, monospace" font-size="11" fill="var(--ink)" text-anchor="middle">1/T (&times;10&minus;3 K&minus;1)</text>
+        <text x="48" y="264" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="end">0</text>
+        <text x="48" y="224" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="end">1</text>
+        <text x="48" y="184" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="end">2</text>
+        <text x="48" y="144" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="end">3</text>
+        <text x="48" y="104" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="end">4</text>
+        <text x="48" y="64" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="end">5</text>
+        <text x="48" y="24" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)" text-anchor="end">6</text>
+        <text x="18" y="140" font-family="Space Mono, monospace" font-size="11" fill="var(--ink)" transform="rotate(-90 18 140)">ln(P)</text>
+        <line x1="140" y1="60" x2="300" y2="220" stroke="var(--accent)" stroke-width="3"/>
+        <circle cx="140" cy="60" r="5" fill="var(--accent)"/>
+        <circle cx="300" cy="220" r="5" fill="var(--accent)"/>
+        <text x="150" y="52" font-family="Space Mono, monospace" font-size="11" fill="var(--ink)">A (2.5, 5.0)</text>
+        <text x="200" y="213" font-family="Space Mono, monospace" font-size="11" fill="var(--ink)">B (3.5, 1.0)</text>
+      </svg><br>(a) Using points A and B marked on the graph, calculate the slope of the line. (b) Use this slope to determine &Delta;H<sub>vap</sub> for this liquid, in kJ/mol. (R = 8.314 J/mol&middot;K)`,
+      solution:`<ol>
+        <li>Slope = (y<sub>2</sub>&minus;y<sub>1</sub>)/(x<sub>2</sub>&minus;x<sub>1</sub>) = (1.0&minus;5.0)/(3.5&times;10<sup>&minus;3</sup> &minus; 2.5&times;10<sup>&minus;3</sup>) = (&minus;4.0)/(1.0&times;10<sup>&minus;3</sup> K<sup>&minus;1</sup>) = &minus;4000 K</li>
+        <li>Since slope = &minus;&Delta;H<sub>vap</sub>/R: &Delta;H<sub>vap</sub> = &minus;(slope)(R) = (4000 K)(8.314 J/mol&middot;K)</li>
+      </ol>
+      <p class="final">Slope &asymp; &minus;4000 K &middot; &Delta;H<sub>vap</sub> &asymp; 33,260 J/mol &asymp; 33.3 kJ/mol</p>`
+    },
+    { type:'challenge',
+      q:'A liquid has a vapor pressure of 50.0 mmHg at 20.0&deg;C, and its &Delta;H<sub>vap</sub> = 38.5 kJ/mol. (a) Convert both 20.0&deg;C and 60.0&deg;C to Kelvin. (b) Use the two-point Clausius-Clapeyron equation to calculate the vapor pressure of the liquid at 60.0&deg;C. (R = 8.314 J/mol&middot;K)',
+      solution:`<ol>
+        <li>T<sub>1</sub> = 20.0 + 273.15 = 293 K &middot; T<sub>2</sub> = 60.0 + 273.15 = 333 K</li>
+        <li>ln(P<sub>2</sub>/P<sub>1</sub>) = (&minus;&Delta;H<sub>vap</sub>/R)(1/T<sub>2</sub> &minus; 1/T<sub>1</sub>) = (&minus;38,500/8.314)(1/333 &minus; 1/293)</li>
+        <li>1/333 &minus; 1/293 = &minus;4.10&times;10<sup>&minus;4</sup> K<sup>&minus;1</sup>; (&minus;38,500/8.314) = &minus;4631.5</li>
+        <li>ln(P<sub>2</sub>/P<sub>1</sub>) = (&minus;4631.5)(&minus;4.10&times;10<sup>&minus;4</sup>) = 1.90 &rarr; P<sub>2</sub>/P<sub>1</sub> = e<sup>1.90</sup> &asymp; 6.69</li>
+      </ol>
+      <p class="final">P<sub>2</sub> = 50.0 &times; 6.69 &asymp; 334 mmHg at 60.0&deg;C</p>`
+    }
+  ]},
+  { id:'phasechange', label:'Phase Changes & Heating Curves', prefix:'H', questions:[
+    { type:'mcq',
+      q:'On a heating curve (temperature vs. heat added) for a pure substance, what is happening during a FLAT (plateau) region of the graph?',
+      choices:['The substance is undergoing a phase change, absorbing or releasing energy to break or form intermolecular forces without a change in temperature','The substance&rsquo;s temperature is rising most rapidly','The substance is not absorbing any energy at all','The substance is at its maximum possible temperature'],
+      correct:0,
+      explanation:'During a phase change, all added (or removed) energy goes into breaking (or forming) intermolecular forces rather than changing the average kinetic energy of the particles, so temperature stays constant until the phase change is complete.'
+    },
+    { type:'mcq',
+      q:'Which correctly ranks these enthalpies in order from smallest to largest in magnitude, for a typical substance: &Delta;H<sub>fusion</sub>, &Delta;H<sub>vaporization</sub>, &Delta;H<sub>sublimation</sub>?',
+      choices:['&Delta;H<sub>sublimation</sub> &lt; &Delta;H<sub>vaporization</sub> &lt; &Delta;H<sub>fusion</sub>','&Delta;H<sub>fusion</sub> &lt; &Delta;H<sub>vaporization</sub> &lt; &Delta;H<sub>sublimation</sub>','&Delta;H<sub>vaporization</sub> &lt; &Delta;H<sub>fusion</sub> &lt; &Delta;H<sub>sublimation</sub>','All three are always exactly equal for any substance'],
+      correct:1,
+      explanation:'Sublimation (solid&rarr;gas) is equivalent to fusion (solid&rarr;liquid) followed by vaporization (liquid&rarr;gas): &Delta;H<sub>sub</sub> = &Delta;H<sub>fus</sub> + &Delta;H<sub>vap</sub> (Hess&rsquo;s law). Fusion typically requires the least energy, since a liquid retains significant intermolecular attraction, while sublimation requires overcoming all of it directly.'
+    },
+    { type:'mcq',
+      q:'How much energy (kJ) is released when 25.0 g of steam at 100.0&deg;C condenses completely to liquid water at 100.0&deg;C? (&Delta;H<sub>vap</sub> = 40.7 kJ/mol, molar mass H<sub>2</sub>O = 18.02 g/mol)',
+      choices:['1.07 kJ','2.26 kJ','56.5 kJ','113 kJ'],
+      correct:2,
+      explanation:'mol H<sub>2</sub>O = 25.0/18.02 = 1.387 mol. Energy released = 1.387 &times; 40.7 = 56.5 kJ.'
+    },
+    { type:'mcq',
+      q:'Which phase change is always EXOTHERMIC (releases energy to the surroundings)?',
+      choices:['Melting','Sublimation','Vaporization','Freezing'],
+      correct:3,
+      explanation:'Freezing (liquid&rarr;solid), along with condensation and deposition, releases energy as particles lose kinetic energy and form more ordered, stronger intermolecular arrangements. Melting, vaporization, and sublimation are all endothermic.'
+    },
+    { type:'challenge',
+      q:'A 20.0 g sample of steam at 120.0&deg;C is cooled until it becomes ice at &minus;15.0&deg;C. Using the data below, calculate the TOTAL amount of energy released during this entire process.<br>c<sub>steam</sub> = 2.01 J/g&middot;&deg;C &middot; c<sub>water(l)</sub> = 4.184 J/g&middot;&deg;C &middot; c<sub>ice</sub> = 2.09 J/g&middot;&deg;C &middot; &Delta;H<sub>vap</sub> = 2260 J/g &middot; &Delta;H<sub>fus</sub> = 334 J/g',
+      solution:`<ol>
+        <li>Cool steam 120.0&rarr;100.0&deg;C: q<sub>1</sub> = (20.0)(2.01)(20.0) = 804 J</li>
+        <li>Condense steam to liquid at 100.0&deg;C: q<sub>2</sub> = (20.0)(2260) = 45,200 J</li>
+        <li>Cool liquid water 100.0&rarr;0.0&deg;C: q<sub>3</sub> = (20.0)(4.184)(100.0) = 8368 J</li>
+        <li>Freeze liquid to ice at 0.0&deg;C: q<sub>4</sub> = (20.0)(334) = 6680 J</li>
+        <li>Cool ice 0.0&rarr;&minus;15.0&deg;C: q<sub>5</sub> = (20.0)(2.09)(15.0) = 627 J</li>
+        <li>Total released = 804 + 45,200 + 8368 + 6680 + 627</li>
+      </ol>
+      <p class="final">Total energy released &asymp; 61,679 J &asymp; 61.7 kJ</p>`
+    },
+    { type:'challenge',
+      q:'For solid iodine (I<sub>2</sub>), &Delta;H<sub>fusion</sub> = 15.5 kJ/mol and &Delta;H<sub>vaporization</sub> = 41.6 kJ/mol. (a) Calculate &Delta;H<sub>sublimation</sub> using Hess&rsquo;s law. (b) Explain, using intermolecular forces, why subliming a solid directly (solid&rarr;gas) requires more energy than simply melting it (solid&rarr;liquid).',
+      solution:`<p>(a) &Delta;H<sub>sub</sub> = &Delta;H<sub>fus</sub> + &Delta;H<sub>vap</sub> = 15.5 + 41.6 = 57.1 kJ/mol</p>
+      <p class="final">&Delta;H<sub>sub</sub> = 57.1 kJ/mol. (b) Melting only loosens the rigid, ordered arrangement of a solid into a liquid, where significant intermolecular attraction still remains between particles. Sublimation requires COMPLETELY overcoming all intermolecular forces to separate particles entirely into the gas phase &mdash; equivalent to melting AND THEN also fully vaporizing &mdash; so it always requires more total energy than melting alone.</p>`
+    }
+  ]},
+  { id:'phasediagram', label:'Phase Diagrams', prefix:'D', questions:[
+    { type:'mcq',
+      q:`Based on the phase diagram below, what best describes the conditions at the triple point?<br><br><svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:380px;height:auto;display:block;margin:14px auto;">
+        <line x1="40" y1="300" x2="380" y2="300" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="40" y1="300" x2="40" y2="20" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="210" y="316" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)" text-anchor="middle">Temperature</text>
+        <text x="14" y="160" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)" text-anchor="middle" transform="rotate(-90 14 160)">Pressure</text>
+        <path d="M40,300 Q70,260 120,220" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M120,220 L160,20" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M120,220 Q250,180 320,60" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="120" cy="220" r="4" fill="var(--ink)"/>
+        <text x="128" y="236" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)">triple point</text>
+        <circle cx="320" cy="60" r="4" fill="var(--ink)"/>
+        <text x="300" y="48" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)">critical point</text>
+        <text x="65" y="180" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Solid</text>
+        <text x="200" y="90" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Liquid</text>
+        <text x="290" y="250" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Gas</text>
+        <circle cx="75" cy="100" r="5" fill="var(--incorrect)"/>
+        <text x="85" y="104" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">W</text>
+        <circle cx="170" cy="100" r="5" fill="var(--incorrect)"/>
+        <text x="180" y="104" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">X</text>
+        <circle cx="280" cy="270" r="5" fill="var(--incorrect)"/>
+        <text x="290" y="274" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">Y</text>
+        <circle cx="235" cy="160" r="5" fill="var(--incorrect)"/>
+        <text x="245" y="164" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">Z</text>
+      </svg>`,
+      choices:['All three phases (solid, liquid, and gas) coexist simultaneously in equilibrium at this unique temperature and pressure','Only the solid and liquid phases are present','The substance has reached its critical temperature','This point represents the substance&rsquo;s boiling point at standard pressure'],
+      correct:0,
+      explanation:'The triple point is the unique combination of temperature and pressure where the solid-liquid, liquid-gas, and solid-gas boundary curves all meet, meaning all three phases exist together in equilibrium.'
+    },
+    { type:'mcq',
+      q:`Using the SAME phase diagram, what happens AT and BEYOND the critical point?<br><br><svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:380px;height:auto;display:block;margin:14px auto;">
+        <line x1="40" y1="300" x2="380" y2="300" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="40" y1="300" x2="40" y2="20" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="210" y="316" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)" text-anchor="middle">Temperature</text>
+        <text x="14" y="160" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)" text-anchor="middle" transform="rotate(-90 14 160)">Pressure</text>
+        <path d="M40,300 Q70,260 120,220" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M120,220 L160,20" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M120,220 Q250,180 320,60" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="120" cy="220" r="4" fill="var(--ink)"/>
+        <text x="128" y="236" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)">triple point</text>
+        <circle cx="320" cy="60" r="4" fill="var(--ink)"/>
+        <text x="300" y="48" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)">critical point</text>
+        <text x="65" y="180" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Solid</text>
+        <text x="200" y="90" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Liquid</text>
+        <text x="290" y="250" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Gas</text>
+      </svg>`,
+      choices:['Beyond the critical point, the substance becomes a solid','Beyond the critical point, the distinction between liquid and gas disappears, forming a supercritical fluid','The critical point marks the substance&rsquo;s triple point','Beyond the critical point, the substance can no longer exist in any phase'],
+      correct:1,
+      explanation:'At and beyond the critical temperature and pressure, liquid and gas become indistinguishable &mdash; the liquid-gas boundary simply ends at the critical point, beyond which the substance exists as a single supercritical fluid phase.'
+    },
+    { type:'mcq',
+      q:`Using the SAME phase diagram, which labeled point represents conditions where the substance exists purely as a LIQUID?<br><br><svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:380px;height:auto;display:block;margin:14px auto;">
+        <line x1="40" y1="300" x2="380" y2="300" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="40" y1="300" x2="40" y2="20" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="210" y="316" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)" text-anchor="middle">Temperature</text>
+        <text x="14" y="160" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)" text-anchor="middle" transform="rotate(-90 14 160)">Pressure</text>
+        <path d="M40,300 Q70,260 120,220" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M120,220 L160,20" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M120,220 Q250,180 320,60" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="120" cy="220" r="4" fill="var(--ink)"/>
+        <circle cx="320" cy="60" r="4" fill="var(--ink)"/>
+        <text x="65" y="180" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Solid</text>
+        <text x="200" y="90" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Liquid</text>
+        <text x="290" y="250" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Gas</text>
+        <circle cx="75" cy="100" r="5" fill="var(--incorrect)"/>
+        <text x="85" y="104" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">W</text>
+        <circle cx="170" cy="100" r="5" fill="var(--incorrect)"/>
+        <text x="180" y="104" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">X</text>
+        <circle cx="280" cy="270" r="5" fill="var(--incorrect)"/>
+        <text x="290" y="274" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">Y</text>
+        <circle cx="235" cy="160" r="5" fill="var(--incorrect)"/>
+        <text x="245" y="164" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">Z</text>
+      </svg>`,
+      choices:['W','Y','X','Z'],
+      correct:2,
+      explanation:'Point X sits between the solid-liquid boundary and the liquid-gas boundary, within the region labeled &ldquo;Liquid&rdquo; &mdash; meaning the substance exists purely as a liquid at that temperature and pressure.'
+    },
+    { type:'mcq',
+      q:'On a typical phase diagram, the solid-liquid boundary line usually has a steep POSITIVE slope (melting point increases as pressure increases) for most substances, EXCLUDING water. Which best explains this?',
+      choices:['For most substances, pressure has no effect whatsoever on melting point','Increasing pressure always decreases the melting point for every substance, including this one','The slope of this line is determined only by the substance&rsquo;s boiling point, not its density','For most substances, the solid phase is denser than the liquid phase, so increasing pressure favors the more compact solid, requiring a higher temperature to melt it'],
+      correct:3,
+      explanation:'Since the solid phase is generally more dense (more compact) than the liquid phase, increasing pressure favors the solid state, requiring a higher temperature to overcome that pressure-enhanced stability and melt the substance. (Water is a famous exception: ice is LESS dense than liquid water, giving it a rare negative-slope solid-liquid boundary.)'
+    },
+    { type:'challenge',
+      q:`Using the phase diagram shown, identify the phase (or phases, if on a boundary) present at each labeled point, and briefly justify each answer: (a) Point W (b) Point X (c) Point Y (d) Point Z.<br><br><svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:380px;height:auto;display:block;margin:14px auto;">
+        <line x1="40" y1="300" x2="380" y2="300" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="40" y1="300" x2="40" y2="20" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="210" y="316" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)" text-anchor="middle">Temperature</text>
+        <text x="14" y="160" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)" text-anchor="middle" transform="rotate(-90 14 160)">Pressure</text>
+        <path d="M40,300 Q70,260 120,220" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M120,220 L160,20" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M120,220 Q250,180 320,60" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="120" cy="220" r="4" fill="var(--ink)"/>
+        <text x="128" y="236" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)">triple point</text>
+        <circle cx="320" cy="60" r="4" fill="var(--ink)"/>
+        <text x="300" y="48" font-family="Space Mono, monospace" font-size="10" fill="var(--ink-dim)">critical point</text>
+        <text x="65" y="180" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Solid</text>
+        <text x="200" y="90" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Liquid</text>
+        <text x="290" y="250" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Gas</text>
+        <circle cx="75" cy="100" r="5" fill="var(--incorrect)"/>
+        <text x="85" y="104" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">W</text>
+        <circle cx="170" cy="100" r="5" fill="var(--incorrect)"/>
+        <text x="180" y="104" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">X</text>
+        <circle cx="280" cy="270" r="5" fill="var(--incorrect)"/>
+        <text x="290" y="274" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">Y</text>
+        <circle cx="235" cy="160" r="5" fill="var(--incorrect)"/>
+        <text x="245" y="164" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">Z</text>
+      </svg>`,
+      solution:`<p>(a) <strong>Point W</strong>: upper-left region (low temperature, relatively high pressure), left of the solid-liquid boundary &rarr; solid phase only.</p>
+      <p>(b) <strong>Point X</strong>: between the solid-liquid boundary and the liquid-gas boundary &rarr; liquid phase only.</p>
+      <p>(c) <strong>Point Y</strong>: lower-right region, below both boundary curves (low pressure) &rarr; gas phase only.</p>
+      <p class="final">(d) <strong>Point Z</strong>: directly ON the liquid-gas boundary curve &rarr; liquid and gas coexist together in dynamic equilibrium at that specific temperature-pressure combination.</p>`
+    },
+    { type:'challenge',
+      q:`Using the SAME phase diagram, suppose a sample begins at the pressure and temperature of point W and is heated at CONSTANT PRESSURE (moving horizontally to the right) until it reaches the pressure and temperature of point Y. (a) Describe, in order, every phase and phase change the substance passes through. (b) Explain why the temperature remains constant during each phase change, even though heat is continuously added.<br><br><svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:380px;height:auto;display:block;margin:14px auto;">
+        <line x1="40" y1="300" x2="380" y2="300" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="40" y1="300" x2="40" y2="20" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="210" y="316" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)" text-anchor="middle">Temperature</text>
+        <text x="14" y="160" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)" text-anchor="middle" transform="rotate(-90 14 160)">Pressure</text>
+        <path d="M40,300 Q70,260 120,220" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M120,220 L160,20" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <path d="M120,220 Q250,180 320,60" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="120" cy="220" r="4" fill="var(--ink)"/>
+        <circle cx="320" cy="60" r="4" fill="var(--ink)"/>
+        <text x="65" y="180" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Solid</text>
+        <text x="200" y="90" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Liquid</text>
+        <text x="290" y="250" font-family="Space Mono, monospace" font-size="13" fill="var(--ink)">Gas</text>
+        <circle cx="75" cy="100" r="5" fill="var(--incorrect)"/>
+        <text x="85" y="104" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">W</text>
+        <circle cx="170" cy="100" r="5" fill="var(--incorrect)"/>
+        <text x="180" y="104" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">X</text>
+        <circle cx="280" cy="270" r="5" fill="var(--incorrect)"/>
+        <text x="290" y="274" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">Y</text>
+        <circle cx="235" cy="160" r="5" fill="var(--incorrect)"/>
+        <text x="245" y="164" font-family="Space Mono, monospace" font-size="12" fill="var(--ink)">Z</text>
+      </svg>`,
+      solution:`<p>(a) Starting at point W (solid region), heating at constant pressure first crosses the solid-liquid boundary &mdash; the substance <strong>melts</strong>, becoming a liquid (matching point X&rsquo;s region). Continuing to heat, the path then crosses the liquid-gas boundary (passing through the equilibrium conditions represented by point Z) &mdash; the substance <strong>vaporizes/boils</strong>, becoming a gas (matching point Y&rsquo;s region).</p>
+      <p class="final">Sequence: solid &rarr; melts &rarr; liquid &rarr; vaporizes &rarr; gas. (b) During a phase change, all added energy goes into overcoming (breaking) intermolecular forces rather than increasing average kinetic energy. Since temperature measures average kinetic energy, and that isn&rsquo;t increasing during a phase change, the temperature plateaus until the phase change is complete.</p>`
+    }
+  ]},
+  { id:'solids', label:'Types of Solids & Metallic Bonding', prefix:'S', questions:[
+    { type:'mcq',
+      q:'Which type of solid is characterized by a regular array of positive and negative ions held together by strong electrostatic attraction, typically giving high melting points and brittleness?',
+      choices:['Ionic solid','Metallic solid','Molecular (covalent) solid','Network covalent solid'],
+      correct:0,
+      explanation:'Ionic solids consist of a lattice of oppositely-charged ions held together by strong, non-directional electrostatic attraction, which gives them characteristically high melting points and brittleness.'
+    },
+    { type:'mcq',
+      q:'Which type of solid consists of a lattice of metal cations surrounded by a &ldquo;sea&rdquo; of delocalized valence electrons, explaining properties like electrical conductivity, malleability, and ductility?',
+      choices:['Ionic solid','Metallic solid','Molecular solid','Network covalent solid'],
+      correct:1,
+      explanation:'In metallic bonding, valence electrons are delocalized across the entire lattice rather than localized in specific bonds. This mobile electron sea explains electrical conductivity (electrons flow freely) and malleability/ductility (cations can shift position while the electron sea simply readjusts around them).'
+    },
+    { type:'mcq',
+      q:'Diamond, a network covalent solid, has an extremely high melting point (&gt;3500&deg;C) and extreme hardness. Which best explains these properties?',
+      choices:['Diamond is held together by weak London dispersion forces between individual molecules','Diamond consists of a metallic lattice with highly delocalized electrons','Each carbon atom is covalently bonded to 4 neighboring carbon atoms in a continuous, rigid three-dimensional network, requiring enormous energy to break apart','Diamond&rsquo;s hardness comes from strong ionic bonds between carbon cations and anions'],
+      correct:2,
+      explanation:'In a network covalent solid like diamond, strong covalent bonds extend continuously throughout the entire crystal (every atom bonded to several others), rather than being confined to discrete molecules &mdash; requiring enormous energy to break apart, which produces the extreme melting point and hardness.'
+    },
+    { type:'mcq',
+      q:'Which best describes a MOLECULAR (covalent) solid, such as solid CO<sub>2</sub> (dry ice) or ice?',
+      choices:['A continuous network of covalent bonds extending throughout the entire solid, with an extremely high melting point','A lattice of ions held together by strong electrostatic attraction','A lattice of metal cations surrounded by delocalized electrons','Individual covalently-bonded molecules held together by relatively weak intermolecular forces, resulting in relatively low melting points'],
+      correct:3,
+      explanation:'In a molecular solid, strong covalent bonds hold atoms together WITHIN each molecule, but the molecules themselves are held to each other only by comparatively weak intermolecular forces &mdash; giving molecular solids much lower melting points than ionic, metallic, or network covalent solids.'
+    },
+    { type:'challenge',
+      q:'Classify each solid as ionic, metallic, molecular (covalent), or network covalent, and briefly justify your classification: (a) NaCl (b) Cu (c) SiO<sub>2</sub> (quartz) (d) solid I<sub>2</sub>.',
+      solution:`<p>(a) NaCl: a lattice of Na<sup>+</sup> and Cl<sup>&minus;</sup> ions held by strong electrostatic attraction &mdash; <strong>ionic solid</strong>.</p>
+      <p>(b) Cu: a lattice of copper cations surrounded by a delocalized sea of valence electrons &mdash; <strong>metallic solid</strong>.</p>
+      <p>(c) SiO<sub>2</sub> (quartz): each Si atom is covalently bonded to 4 O atoms in a continuous, rigid 3D network &mdash; <strong>network covalent solid</strong>.</p>
+      <p class="final">(d) Solid I<sub>2</sub>: discrete, covalently-bonded I<sub>2</sub> molecules held together only by weak London dispersion forces &mdash; <strong>molecular (covalent) solid</strong>.</p>`
+    },
+    { type:'challenge',
+      q:'Explain, in terms of metallic bonding, why metals are MALLEABLE and DUCTILE (can be hammered into sheets or drawn into wires without breaking), while ionic solids are BRITTLE (shatter when struck).',
+      solution:`<p><strong>Metals:</strong> the delocalized sea of valence electrons surrounds a lattice of cations not bonded in fixed, directional positions. When struck or bent, layers of cations can slide past one another, and the mobile electron sea simply readjusts around the new positions, maintaining metallic bonding and allowing the metal to deform without breaking.</p>
+      <p class="final"><strong>Ionic solids:</strong> ions are arranged in a rigid, fixed alternating pattern of positive and negative charges. When struck, shifting layers can suddenly align same-charged ions directly beside each other, creating strong electrostatic repulsion that causes the solid to shatter along that plane rather than deform smoothly.</p>`
+    }
+  ]},
+  { id:'materials', label:'Modern Materials: Alloys & Semiconductors', prefix:'M', questions:[
+    { type:'mcq',
+      q:'An alloy is formed when atoms of a second element, SIMILAR in size to the host metal&rsquo;s atoms, directly REPLACE some host atoms in the crystal lattice. What type of alloy is this?',
+      choices:['Substitutional alloy','Interstitial alloy','Ionic alloy','Network alloy'],
+      correct:0,
+      explanation:'In a substitutional alloy, the added atoms are similar enough in size to the host atoms that they can directly take the place of (substitute for) host atoms within the existing lattice, rather than fitting into the gaps between them.'
+    },
+    { type:'mcq',
+      q:'Steel is formed by adding small amounts of carbon (a much SMALLER atom) into iron&rsquo;s crystal lattice, where carbon atoms fit into the gaps BETWEEN iron atoms rather than replacing them. What type of alloy is steel?',
+      choices:['Substitutional alloy','Interstitial alloy','Ionic alloy','Covalent network alloy'],
+      correct:1,
+      explanation:'In an interstitial alloy, the added atoms are considerably smaller than the host atoms, allowing them to fit into the small gaps (interstices) between the larger host atoms in the lattice, rather than replacing them directly.'
+    },
+    { type:'mcq',
+      q:'Brass is an alloy of copper (atomic radius &asymp; 128 pm) and zinc (atomic radius &asymp; 134 pm). Based on these similar atomic radii, what type of alloy is brass?',
+      choices:['Interstitial alloy','Ionic compound','Substitutional alloy','Molecular compound'],
+      correct:2,
+      explanation:'Since copper and zinc have very similar atomic radii, zinc atoms can directly substitute for copper atoms within the existing crystal lattice, rather than needing to fit into interstitial gaps &mdash; making brass a substitutional alloy.'
+    },
+    { type:'mcq',
+      q:'In a semiconductor like pure silicon, the &ldquo;band gap&rdquo; refers to:',
+      choices:['The physical distance between individual silicon atoms in the crystal lattice','The difference in atomic radius between silicon and its dopant atoms','The number of valence electrons silicon has compared to carbon','The energy difference between the filled valence band and the empty conduction band, which electrons must overcome to conduct electricity'],
+      correct:3,
+      explanation:'Electrons fill the lower-energy valence band completely, while the higher-energy conduction band (where electrons move freely and conduct electricity) remains empty at low temperatures. In a semiconductor, this gap is small enough that some electrons can be excited across it, allowing limited conductivity &mdash; unlike insulators (large gap) or conductors (no significant gap).'
+    },
+    { type:'challenge',
+      q:'Silicon (Si) is a Group 14 element used as the base material for semiconductors. (a) To create an N-TYPE semiconductor, should silicon be doped with a Group 13 or Group 15 element? Explain using valence electron count. (b) Identify one specific element for this doping, and explain what charge carrier becomes the majority carrier.',
+      solution:`<p>(a) Silicon should be doped with a <strong>Group 15</strong> element, since Group 15 atoms have ONE MORE valence electron (5) than silicon (4). When a Group 15 atom replaces a silicon atom in the lattice, 4 of its 5 valence electrons form the normal covalent bonds within the lattice, while the 5th extra electron is left over, loosely held and free to move through the crystal.</p>
+      <p class="final">(b) A specific example: phosphorus (P) or arsenic (As). The majority charge carrier becomes the extra, freely-moving <strong>electron</strong> &mdash; hence &ldquo;N-type,&rdquo; for Negative.</p>`
+    },
+    { type:'challenge',
+      q:'To create a P-TYPE semiconductor from silicon, should silicon be doped with a Group 13 or Group 15 element? Explain your reasoning, identify a specific example element, and state what charge carrier becomes the majority carrier. Then briefly explain why joining N-type and P-type semiconductors (a p-n junction) allows current to flow in only one direction, as in a diode.',
+      solution:`<p>Silicon should be doped with a <strong>Group 13</strong> element (such as boron, B, or gallium, Ga), since Group 13 atoms have ONE FEWER valence electron (3) than silicon (4). A Group 13 atom can only form 3 of the 4 expected covalent bonds in the lattice, leaving an empty space (a &ldquo;hole&rdquo;) where an electron is missing. This hole acts as a positive charge carrier, since neighboring electrons can hop into it, effectively moving the hole through the crystal.</p>
+      <p class="final">At a p-n junction, free electrons from the N-type side and holes from the P-type side combine near the boundary, creating a depletion zone with a small internal electric field. This field allows current to flow easily in one direction (reinforcing carrier flow across the junction) while blocking flow in the reverse direction (which would widen the depletion zone) &mdash; the one-way behavior that makes a diode useful.</p>`
+    }
+  ]}
+];
+const state = {}; // key: "topicIndex-qIndex" -> boolean (currently correct)
+const attempts = {}; // key: "topicIndex-qIndex" -> number of wrong guesses so far
+let mcqTotal = 0;
+TOPICS.forEach(t => t.questions.forEach(q => { if(q.type==='mcq') mcqTotal++; }));
+document.getElementById('score-total').textContent = mcqTotal;
+
+function renderNav(){
+  const nav = document.getElementById('topic-nav');
+  nav.innerHTML = TOPICS.map((t,i) =>
+    `<button data-idx="${i}" class="${i===0?'active':''}">${t.prefix} &middot; ${t.label}</button>`
+  ).join('');
+  nav.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      nav.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.topic-section').forEach(s=>s.classList.remove('active'));
+      document.getElementById('section-'+btn.dataset.idx).classList.add('active');
+    });
+  });
+}
+
+function renderMain(){
+  const main = document.getElementById('main');
+  main.innerHTML = TOPICS.map((t,ti) => `
+    <section class="topic-section ${ti===0?'active':''}" id="section-${ti}">
+      <div class="topic-heading">
+        <span class="num mono">UNIT &middot; ${t.prefix}</span>
+        <h2>${t.label}</h2>
+      </div>
+      ${t.questions.map((q,qi)=> renderCard(q,ti,qi,t.prefix)).join('')}
+    </section>
+  `).join('');
+}
+
+function renderCard(q,ti,qi,prefix){
+  const tag = `${prefix}-${String(qi+1).padStart(2,'0')}`;
+  if(q.type==='mcq'){
+    return `
+    <div class="card" id="card-${ti}-${qi}">
+      <span class="tag mono">${tag}</span>
+      <p class="q-text">${q.q}</p>
+      <div class="choices">
+        ${q.choices.map((c,ci)=>`<button class="choice" data-ti="${ti}" data-qi="${qi}" data-ci="${ci}">${c}</button>`).join('')}
+      </div>
+      <div class="feedback" id="fb-${ti}-${qi}"></div>
+    </div>`;
+  } else {
+    return `
+    <div class="card challenge" id="card-${ti}-${qi}">
+      <span class="tag mono">${tag} &middot; challenge</span>
+      <p class="q-text">${q.q}</p>
+      <button class="reveal-btn" data-ti="${ti}" data-qi="${qi}">Reveal step-by-step solution</button>
+      <div class="solution" id="sol-${ti}-${qi}">${q.solution}</div>
+    </div>`;
+  }
+}
+
+function attachHandlers(){
+  document.querySelectorAll('.choice').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const ti = +btn.dataset.ti, qi = +btn.dataset.qi, ci = +btn.dataset.ci;
+      const q = TOPICS[ti].questions[qi];
+      const card = document.getElementById(`card-${ti}-${qi}`);
+      const fb = document.getElementById(`fb-${ti}-${qi}`);
+      const allChoices = card.querySelectorAll('.choice');
+      const key = ti+'-'+qi;
+
+      if(ci === q.correct){
+        allChoices.forEach(c=>c.disabled = true);
+        btn.classList.add('is-correct');
+        card.classList.add('correct'); card.classList.remove('incorrect');
+        fb.innerHTML = `<span class="label">Correct</span>${q.explanation}`;
+        fb.className = 'feedback show good';
+        if(!state[key]){ state[key] = true; updateGauge(); }
+      } else {
+        attempts[key] = (attempts[key] || 0) + 1;
+        btn.classList.add('is-incorrect');
+        btn.disabled = true; // that option is used up either way
+
+        if(attempts[key] < 2){
+          // first miss: no answer reveal, just prompt another try
+          fb.innerHTML = `<span class="label">Not quite</span>Give it one more try &mdash; think back through the setup before picking again.`;
+          fb.className = 'feedback show bad';
+        } else {
+          // second miss: reveal the correct answer and explanation
+          allChoices.forEach(c=>c.disabled = true);
+          allChoices[q.correct].classList.add('is-correct');
+          card.classList.add('incorrect'); card.classList.remove('correct');
+          fb.innerHTML = `<span class="label">Not quite</span>${q.explanation}`;
+          fb.className = 'feedback show bad';
+          state[key] = false;
+          updateGauge();
+        }
+      }
+    });
+  });
+  document.querySelectorAll('.reveal-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const ti = btn.dataset.ti, qi = btn.dataset.qi;
+      const sol = document.getElementById(`sol-${ti}-${qi}`);
+      const showing = sol.classList.toggle('show');
+      btn.textContent = showing ? 'Hide solution' : 'Reveal step-by-step solution';
+    });
+  });
+}
+
+function updateGauge(){
+  const correctCount = Object.values(state).filter(Boolean).length;
+  document.getElementById('score-num').textContent = correctCount;
+  const pct = mcqTotal ? correctCount / mcqTotal : 0;
+  const circumference = 188.5;
+  document.getElementById('gauge-fill').setAttribute('stroke-dashoffset', circumference - (circumference*pct));
+  const angle = -90 + (pct*180);
+  document.getElementById('needle').setAttribute('transform', `rotate(${angle} 75 78)`);
+}
+
+document.getElementById('reset-btn').addEventListener('click', ()=>{
+  Object.keys(state).forEach(k=>delete state[k]);
+  Object.keys(attempts).forEach(k=>delete attempts[k]);
+  renderMain();
+  attachHandlers();
+  updateGauge();
+  document.querySelectorAll('.reveal-btn').forEach(b=>b.textContent='Reveal step-by-step solution');
+});
+
+renderNav();
+renderMain();
+attachHandlers();
+updateGauge();
+</script>
+</body>
+</html>
