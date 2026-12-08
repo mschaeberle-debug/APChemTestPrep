@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Chemistry — Unit Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #16241f;
+    --bg-alt: #1d2f28;
+    --card: #1b2b25;
+    --ink: #f1ede4;
+    --ink-dim: #a9b6ae;
+    --accent: #e8a93e;
+    --accent-dim: #8a6a2e;
+    --correct: #7fa687;
+    --rule: rgba(241,237,228,0.16);
+    --grid: rgba(241,237,228,0.045);
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    background-color:var(--bg);
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid) 0px, var(--grid) 1px, transparent 1px, transparent 28px),
+      repeating-linear-gradient(90deg, var(--grid) 0px, var(--grid) 1px, transparent 1px, transparent 28px);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  .mono{ font-family:'Space Mono', monospace; }
+  a{ color:inherit; }
+
+  header{
+    padding:48px clamp(16px,4vw,48px) 28px;
+    border-bottom:1px solid var(--rule);
+  }
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 8px;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(28px,4.4vw,42px);
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  header p{
+    margin:10px 0 0;
+    color:var(--ink-dim);
+    font-size:15.5px;
+    max-width:620px;
+  }
+
+  main{
+    padding:36px clamp(16px,4vw,48px) 80px;
+    max-width:900px;
+    margin:0 auto;
+  }
+  .unit-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap:18px;
+  }
+
+  .unit-card{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-left:3px solid var(--accent-dim);
+    border-radius:4px;
+    padding:24px 24px 22px;
+    position:relative;
+    text-decoration:none;
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .unit-card:hover{
+    border-left-color:var(--accent);
+    transform:translateY(-2px);
+  }
+  .unit-card:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
+  .unit-tag{
+    position:absolute;
+    top:-10px;
+    left:20px;
+    background:var(--bg);
+    border:1px solid var(--rule);
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    color:var(--ink-dim);
+    padding:2px 8px;
+    border-radius:3px;
+  }
+  .unit-card h2{
+    margin:6px 0 0;
+    font-size:19px;
+    font-weight:700;
+    line-height:1.3;
+  }
+  .unit-card p{
+    margin:0;
+    color:var(--ink-dim);
+    font-size:14.5px;
+    flex-grow:1;
+  }
+  .unit-open{
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:.04em;
+    color:var(--accent);
+    margin-top:4px;
+  }
+  .unit-card:hover .unit-open{ text-decoration:underline; }
+
+  footer{
+    text-align:center;
+    padding:28px 24px;
+    color:var(--ink-dim);
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    border-top:1px solid var(--rule);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">AP Chemistry &middot; Test Review</p>
+  <h1>Unit Library</h1>
+  <p>Pick a unit below to start that review set. Each one tracks your own progress independently — when you're done, use the &ldquo;All Units&rdquo; link at the top of that page to come back here and choose another.</p>
+</header>
+
+<main>
+  <div class="unit-grid">
+
+    <a class="unit-card" href="SummerWork.html">
+      <span class="unit-tag mono">UNIT 01</span>
+      <h2>Foundations: Stoichiometry &amp; Gas Laws</h2>
+      <p>Mole conversions, empirical &amp; molecular formulas, stoichiometry &amp; yield, ideal/combined gas laws, kinetic theory &amp; effusion.</p>
+      <span class="unit-open mono">Open unit &rarr;</span>
+    </a>
+
+    <a class="unit-card" href="thermochem.html">
+      <span class="unit-tag mono">UNIT 02</span>
+      <h2>Thermochemistry &amp; Chemical Thermodynamics</h2>
+      <p>Calorimetry, enthalpy &amp; Hess&rsquo;s Law, bond enthalpies, entropy, Gibbs free energy, thermodynamics &amp; equilibrium.</p>
+      <span class="unit-open mono">Open unit &rarr;</span>
+    </a>
+
+    <a class="unit-card" href="ElectronConfig_PeriodicTrends.html">
+      <span class="unit-tag mono">UNIT 03</span>
+      <h2>Electronic Structure &amp; Periodic Trends</h2>
+      <p>Electron configuration &amp; quantum numbers, atomic/ionic radius, ionization energy, metallic character, light as wave &amp; particle, de Broglie.</p>
+      <span class="unit-open mono">Open unit &rarr;</span>
+    </a>
+
+    <a class="unit-card" href="Chem%20Bond%20Molec%20Geom.html">
+      <span class="unit-tag mono">UNIT 04</span>
+      <h2>Chemical Bonding &amp; Molecular Geometry</h2>
+      <p>Lewis structures &amp; the octet rule, bond polarity, bond order/strength/length, VSEPR, molecular polarity, hybrid orbitals, PES.</p>
+      <span class="unit-open mono">Open unit &rarr;</span>
+    </a>
+
+    <a class="unit-card" href="properties-of-solutions-practice.html">
+      <span class="unit-tag mono">UNIT 05</span>
+      <h2>Properties of Solutions</h2>
+      <p>The solution process &amp; solubility, factors affecting solubility, concentration units, colligative properties.</p>
+      <span class="unit-open mono">Open unit &rarr;</span>
+    </a>
+
+  </div>
+</main>
+
+<footer>
+  new units are added here as they're built
+</footer>
+
+</body>
+</html>
