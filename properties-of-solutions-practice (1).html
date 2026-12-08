@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundations Review — Properties of Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #16241f;
+    --bg-alt: #1d2f28;
+    --card: #1b2b25;
+    --ink: #f1ede4;
+    --ink-dim: #a9b6ae;
+    --accent: #e8a93e;
+    --accent-dim: #8a6a2e;
+    --correct: #7fa687;
+    --correct-bg: rgba(127,166,135,0.14);
+    --incorrect: #c1554b;
+    --incorrect-bg: rgba(193,85,75,0.14);
+    --rule: rgba(241,237,228,0.16);
+    --grid: rgba(241,237,228,0.045);
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background-color:var(--bg);
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid) 0px, var(--grid) 1px, transparent 1px, transparent 28px),
+      repeating-linear-gradient(90deg, var(--grid) 0px, var(--grid) 1px, transparent 1px, transparent 28px);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  .mono{ font-family:'Space Mono', monospace; }
+  a{ color:inherit; }
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:24px;
+    padding:32px clamp(16px,4vw,48px) 20px;
+    border-bottom:1px solid var(--rule);
+    flex-wrap:wrap;
+  }
+  .title-block .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 6px;
+  }
+  .title-block h1{
+    margin:0;
+    font-size:clamp(24px,3.4vw,34px);
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .title-block p{
+    margin:6px 0 0;
+    color:var(--ink-dim);
+    font-size:15px;
+  }
+
+  .gauge-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    min-width:150px;
+  }
+  .gauge-wrap svg{ width:150px; height:90px; overflow:visible; }
+  .gauge-readout{
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    color:var(--ink-dim);
+    letter-spacing:.04em;
+  }
+  .gauge-readout strong{ color:var(--ink); }
+  #needle{ transform-origin:75px 78px; transition: transform .5s cubic-bezier(.3,1.4,.4,1); }
+
+  nav{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    padding:20px clamp(16px,4vw,48px);
+    position:sticky;
+    top:0;
+    background:linear-gradient(var(--bg) 85%, transparent);
+    z-index:10;
+  }
+  nav button{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:.03em;
+    color:var(--ink-dim);
+    background:transparent;
+    border:1px solid var(--rule);
+    border-radius:100px;
+    padding:8px 16px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  nav button:hover{ border-color:var(--accent-dim); color:var(--ink); }
+  nav button.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#1b2b25;
+    font-weight:700;
+  }
+  nav button:focus-visible, button:focus-visible, .choice:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+
+  main{ padding:8px clamp(16px,4vw,48px) 80px; max-width:820px; margin:0 auto; }
+  .topic-section{ display:none; }
+  .topic-section.active{ display:block; animation:fade .25s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .topic-heading{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin:28px 0 18px;
+  }
+  .topic-heading .num{
+    font-family:'Space Mono', monospace;
+    color:var(--accent);
+    font-size:13px;
+  }
+  .topic-heading h2{ margin:0; font-size:20px; font-weight:700; }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-left:3px solid var(--accent-dim);
+    border-radius:4px;
+    padding:22px 24px;
+    margin-bottom:18px;
+    position:relative;
+  }
+  .card.correct{ border-left-color:var(--correct); }
+  .card.incorrect{ border-left-color:var(--incorrect); }
+  .tag{
+    position:absolute;
+    top:-10px;
+    left:20px;
+    background:var(--bg);
+    border:1px solid var(--rule);
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    color:var(--ink-dim);
+    padding:2px 8px;
+    border-radius:3px;
+  }
+  .card.challenge .tag{ color:var(--accent); border-color:var(--accent-dim); }
+  .q-text{ margin:6px 0 16px; font-size:16.5px; }
+  .q-text sub{ font-size:.7em; }
+
+  .choices{ display:flex; flex-direction:column; gap:8px; }
+  .choice{
+    text-align:left;
+    font-family:'Source Serif 4', serif;
+    font-size:15px;
+    background:transparent;
+    border:1px solid var(--rule);
+    border-radius:4px;
+    padding:10px 14px;
+    color:var(--ink);
+    cursor:pointer;
+    transition:all .12s ease;
+  }
+  .choice:hover:not(:disabled){ border-color:var(--accent); background:rgba(232,169,62,0.06); }
+  .choice:disabled{ cursor:default; }
+  .choice.is-correct{ border-color:var(--correct); background:var(--correct-bg); }
+  .choice.is-incorrect{ border-color:var(--incorrect); background:var(--incorrect-bg); }
+
+  .feedback{
+    margin-top:14px;
+    padding:12px 14px;
+    border-radius:4px;
+    font-size:14.5px;
+    display:none;
+  }
+  .feedback.show{ display:block; }
+  .feedback.good{ background:var(--correct-bg); border:1px solid var(--correct); }
+  .feedback.bad{ background:var(--incorrect-bg); border:1px solid var(--incorrect); }
+  .feedback .label{ font-family:'Space Mono', monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase; display:block; margin-bottom:4px; }
+  .feedback.good .label{ color:var(--correct); }
+  .feedback.bad .label{ color:var(--incorrect); }
+
+  .reveal-btn{
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:.03em;
+    background:transparent;
+    border:1px solid var(--accent-dim);
+    color:var(--accent);
+    border-radius:4px;
+    padding:9px 16px;
+    cursor:pointer;
+  }
+  .reveal-btn:hover{ background:rgba(232,169,62,0.1); }
+  .solution{
+    display:none;
+    margin-top:16px;
+    padding:16px 18px;
+    background:rgba(232,169,62,0.06);
+    border:1px dashed var(--accent-dim);
+    border-radius:4px;
+    font-size:14.5px;
+  }
+  .solution.show{ display:block; }
+  .solution ol{ margin:6px 0 0; padding-left:20px; }
+  .solution li{ margin-bottom:6px; }
+  .solution .final{ font-family:'Space Mono', monospace; color:var(--accent); }
+
+  footer{
+    text-align:center;
+    padding:24px;
+    color:var(--ink-dim);
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    border-top:1px solid var(--rule);
+  }
+  footer button{
+    background:none; border:none; color:var(--ink-dim); text-decoration:underline;
+    cursor:pointer; font-family:'Space Mono', monospace; font-size:12px;
+  }
+  footer button:hover{ color:var(--accent); }
+
+  @media (max-width:560px){
+    header{ flex-direction:column; align-items:flex-start; }
+    .gauge-wrap{ align-self:center; }
+  }
+
+  .hub-link-bar{
+    padding:14px clamp(16px,4vw,48px) 0;
+  }
+  .hub-link{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:.05em;
+    color:var(--ink-dim);
+    text-decoration:none;
+    border:1px solid var(--rule);
+    border-radius:100px;
+    padding:6px 14px;
+    display:inline-block;
+    transition:all .15s ease;
+  }
+  .hub-link:hover{ border-color:var(--accent-dim); color:var(--ink); }
+  .hub-link:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<div class="hub-link-bar"><a class="hub-link" href="index.html">&larr; All Units</a></div>
+
+<header>
+  <div class="title-block">
+    <p class="eyebrow">AP Chemistry &middot; Test Review</p>
+    <h1>Properties of Solutions</h1>
+    <p>36 problems across 6 topics &mdash; 4 multiple-choice and 2 free-response per topic. Work each one on paper before checking &mdash; the gauge tracks live accuracy on the multiple-choice items.</p>
+  </div>
+  <div class="gauge-wrap">
+    <svg viewBox="0 0 150 90">
+      <path d="M 15 78 A 60 60 0 0 1 135 78" fill="none" stroke="rgba(241,237,228,0.14)" stroke-width="10" stroke-linecap="round"/>
+      <path id="gauge-fill" d="M 15 78 A 60 60 0 0 1 135 78" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+      <g id="needle">
+        <line x1="75" y1="78" x2="75" y2="26" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="75" cy="78" r="5" fill="var(--ink)"/>
+      </g>
+    </svg>
+    <div class="gauge-readout"><strong id="score-num">0</strong> / <span id="score-total">18</span> correct</div>
+  </div>
+</header>
+
+<nav id="topic-nav"></nav>
+<main id="main"></main>
+
+<footer>
+  <button id="reset-btn">reset all progress</button>
+</footer>
+
+<script>
+const TOPICS = [
+  { id:'process', label:'The Solution Process & Solubility', prefix:'S', questions:[
+    { type:'mcq',
+      q:'A chemistry student adds solid KNO<sub>3</sub> to water until, even with stirring, additional solid remains undissolved at the bottom of the container. The solution above the undissolved solid is best described as:',
+      choices:['Saturated &mdash; the solution holds the maximum amount of dissolved solute possible at that temperature, in equilibrium with the undissolved solid','Unsaturated &mdash; it could still dissolve more solute','Supersaturated &mdash; it holds more solute than normally possible at that temperature','Dilute &mdash; it contains a very small amount of solute'],
+      correct:0,
+      explanation:'Since solid remains undissolved in contact with the solution and stops dissolving further, the solution has reached equilibrium between dissolved and undissolved solute &mdash; the definition of a saturated solution. Unsaturated solutions dissolve all added solute; supersaturated solutions (unstable) contain MORE dissolved solute than a saturated solution at that temperature, usually created by carefully cooling a hot saturated solution rather than by direct addition.'
+    },
+    { type:'mcq',
+      q:'Which best explains why a supersaturated solution is considered unstable, such that it readily crystallizes when disturbed (e.g., by a seed crystal, scratching the container, or a dust particle)?',
+      choices:['Supersaturated solutions contain LESS solute than a saturated solution, so they crystallize to reach equilibrium','Supersaturated solutions hold MORE dissolved solute than is thermodynamically stable at that temperature; introducing a nucleation site allows the excess solute to rapidly crystallize out and reach the stable, saturated equilibrium','Supersaturated solutions have no dissolved solute at all, so any solid added immediately settles','Supersaturated solutions are only unstable at very high temperatures, not at room temperature'],
+      correct:1,
+      explanation:'A supersaturated solution holds more solute in the dissolved state than is energetically favorable at that temperature &mdash; a metastable, non-equilibrium condition. It persists only because there is no nucleation site to trigger crystallization; introducing one (a seed crystal, a scratch, a disturbance) gives dissolved solute particles a surface to begin organizing around, and the system rapidly crystallizes out the excess solute until it reaches the true, stable saturated equilibrium.'
+    },
+    { type:'mcq',
+      q:'Which solvent would be expected to most effectively dissolve nonpolar iodine (I<sub>2</sub>)?',
+      choices:['Water (H<sub>2</sub>O)','Methanol (CH<sub>3</sub>OH)','Carbon tetrachloride (CCl<sub>4</sub>)','Liquid ammonia (NH<sub>3</sub>)'],
+      correct:2,
+      explanation:'&ldquo;Like dissolves like&rdquo;: nonpolar solutes dissolve best in nonpolar solvents, since only comparably weak London dispersion forces need to be overcome and reformed. CCl<sub>4</sub> is a nonpolar, symmetric molecule, making it the best solvent for nonpolar I<sub>2</sub> among these choices; water, methanol, and ammonia are all polar (and in the case of water and methanol, hydrogen-bonding) solvents that interact poorly with a nonpolar solute.'
+    },
+    { type:'mcq',
+      q:'A rock candy demonstration involves dissolving a very large amount of sucrose in hot water &mdash; far more than could dissolve in room-temperature water &mdash; then slowly cooling the solution WITHOUT disturbing it. What type of solution results immediately after cooling, before a seed crystal or string is added?',
+      choices:['Unsaturated solution','Dilute solution','Saturated solution','Supersaturated solution'],
+      correct:3,
+      explanation:'Since the solubility of sucrose increases significantly with temperature, dissolving enough sucrose to saturate the HOT solution means that, once slowly cooled without disturbance, the solution now holds more dissolved sucrose than is stable at the new, lower temperature &mdash; a supersaturated solution. It stays dissolved only in the absence of a nucleation site, which is exactly why adding a sugar-coated string triggers rock candy crystals to grow.'
+    },
+    { type:'challenge',
+      q:'Using the energetics of the solution process (dissolving can be thought of as 3 steps: (1) separating solute particles, (2) separating solvent particles, (3) solute and solvent particles coming together), explain why dissolving some ionic solids in water is EXOTHERMIC (e.g., NaOH) while dissolving others is ENDOTHERMIC (e.g., NH<sub>4</sub>NO<sub>3</sub>), even though both are ionic solids dissolving in the same solvent.',
+      solution:`<p>Dissolving a solid in a liquid solvent can be broken into three conceptual steps: (1) breaking apart the solute&rsquo;s own attractive forces (e.g., the ionic lattice energy holding the solid together) &mdash; this step always requires energy input (endothermic); (2) breaking apart some of the solvent&rsquo;s own intermolecular forces to make room for solute particles &mdash; also requires energy input (endothermic); (3) forming new solute-solvent attractive forces (such as ion-dipole forces as water molecules surround each ion) &mdash; this step releases energy (exothermic).</p>
+      <p class="final">The overall enthalpy of solution is the sum of these three steps. If the energy released forming new solute-solvent attractions (step 3) is GREATER than the energy required for steps 1 and 2 combined, the overall process is exothermic &mdash; as with NaOH dissolving in water. If the energy required to break apart the original interactions is GREATER than the energy released forming new attractions, the process is endothermic &mdash; as with NH<sub>4</sub>NO<sub>3</sub>, which is why instant cold packs use this reaction.</p>`
+    },
+    { type:'challenge',
+      q:'A solubility curve for KNO<sub>3</sub> shows its solubility is 32 g per 100 g water at 20&deg;C and 110 g per 100 g water at 60&deg;C. A student dissolves 90.0 g of KNO<sub>3</sub> in 100. g of water at 60&deg;C, then slowly cools the solution to 20&deg;C without disturbing it. (a) Was the original 60&deg;C solution saturated, unsaturated, or supersaturated? (b) Describe the state of the solution immediately after cooling to 20&deg;C, before any disturbance. (c) If a seed crystal is then added at 20&deg;C, how many grams of KNO<sub>3</sub> would be expected to crystallize out, assuming the solution reaches the stable saturated state at 20&deg;C?',
+      solution:`<ol>
+        <li>At 60&deg;C, KNO<sub>3</sub>&rsquo;s solubility is 110 g per 100 g water, and only 90.0 g was dissolved &mdash; less than the maximum &mdash; so the original solution was <strong>unsaturated</strong></li>
+        <li>After slow, undisturbed cooling to 20&deg;C, solubility drops to only 32 g per 100 g water, but all 90.0 g remains dissolved (no nucleation site triggered crystallization) &mdash; the solution is now <strong>supersaturated</strong>, holding far more dissolved KNO<sub>3</sub> than is stable at 20&deg;C</li>
+        <li>At 20&deg;C the solution can stably hold only 32 g (per 100 g water) in saturated equilibrium. Mass that must crystallize out = 90.0 g &minus; 32 g = 58 g</li>
+      </ol>
+      <p class="final">(a) Unsaturated at 60&deg;C &middot; (b) Supersaturated after cooling &middot; (c) 58 g of KNO<sub>3</sub> crystallizes out upon seeding</p>`
+    }
+  ]},
+  { id:'factors', label:'Factors Affecting Solubility', prefix:'F', questions:[
+    { type:'mcq',
+      q:'Which solute would be expected to be MOST soluble in water, based on intermolecular force compatibility?',
+      choices:['C<sub>8</sub>H<sub>18</sub> (octane, nonpolar hydrocarbon)','CH<sub>3</sub>CH<sub>2</sub>OH (ethanol, capable of hydrogen bonding)','I<sub>2</sub> (nonpolar diatomic solid)','C<sub>6</sub>H<sub>6</sub> (benzene, nonpolar)'],
+      correct:1,
+      explanation:'Water is polar and hydrogen-bonding. Ethanol, with its &minus;OH group, can hydrogen bond directly with water molecules, making it highly soluble (&ldquo;like dissolves like&rdquo;). Octane, I<sub>2</sub>, and benzene are all nonpolar and interact only weakly with polar water, giving them low water solubility.'
+    },
+    { type:'mcq',
+      q:'For MOST ionic and polar molecular solids, how does solubility in water generally change as temperature INCREASES?',
+      choices:['Solubility generally decreases','Solubility is completely unaffected by temperature','Solubility generally increases, since more thermal energy helps overcome the lattice energy (or other solute-solute attractions) holding the solid together','Solubility becomes negative at high temperatures'],
+      correct:2,
+      explanation:'For most solid solutes, increasing temperature provides more thermal energy to help break apart the solute&rsquo;s own lattice or intermolecular attractions (step 1 of the solution process), generally increasing solubility &mdash; though there are exceptions (certain solutes whose dissolution is itself exothermic).'
+    },
+    { type:'mcq',
+      q:'How does the solubility of a GAS in a liquid generally change as temperature INCREASES?',
+      choices:['Gas solubility generally increases with temperature, for the same reason solid solubility increases','Gas solubility is completely unaffected by temperature','Gas solubility increases only at very low temperatures','Gas solubility generally DECREASES, since dissolved gas molecules gain enough kinetic energy to escape back into the gas phase more easily'],
+      correct:3,
+      explanation:'Unlike solids, dissolving a gas in a liquid is generally an exothermic process (gas molecules losing kinetic energy as they&rsquo;re captured by the liquid&rsquo;s intermolecular forces). Raising the temperature gives dissolved gas molecules more kinetic energy, making it easier for them to escape back into the gas phase &mdash; so gas solubility typically DECREASES as temperature increases, the opposite trend from most solids.'
+    },
+    { type:'mcq',
+      q:'According to Henry&rsquo;s Law (C = kP), if the solubility of a gas in water is 1.50 g/L at a partial pressure of 1.00 atm, what would its solubility be at a partial pressure of 3.50 atm (same temperature)?',
+      choices:['5.25 g/L','1.50 g/L','0.429 g/L','3.50 g/L'],
+      correct:0,
+      explanation:'Henry&rsquo;s Law states that gas solubility is directly proportional to its partial pressure above the solution: C = kP. Since k = C<sub>1</sub>/P<sub>1</sub> = 1.50/1.00 = 1.50 g/(L&middot;atm), the new solubility at 3.50 atm = k &times; P<sub>2</sub> = 1.50 &times; 3.50 = 5.25 g/L.'
+    },
+    { type:'challenge',
+      q:'The solubility of CO<sub>2</sub> in water is 0.145 g/100 mL at a partial pressure of 1.00 atm and 25&deg;C. A sealed, unopened bottle of carbonated soda has a CO<sub>2</sub> partial pressure of approximately 4.00 atm above the liquid. (a) Using Henry&rsquo;s Law, calculate the solubility of CO<sub>2</sub> in the soda under these sealed conditions. (b) Explain, using Henry&rsquo;s Law, why the soda goes flat (loses dissolved CO<sub>2</sub>) more quickly once the bottle is opened and left at room temperature, compared to if it were immediately resealed and refrigerated.',
+      solution:`<ol>
+        <li>k = C<sub>1</sub>/P<sub>1</sub> = 0.145/1.00 = 0.145 g/(100 mL&middot;atm)</li>
+        <li>C<sub>2</sub> = k &times; P<sub>2</sub> = 0.145 &times; 4.00 = 0.580 g/100 mL</li>
+      </ol>
+      <p class="final">(a) 0.580 g/100 mL inside the sealed, pressurized bottle. (b) Opening the bottle releases the pressurized CO<sub>2</sub> gas above the liquid, dropping its partial pressure down to the very low atmospheric level. By Henry&rsquo;s Law, this dramatically lowers the equilibrium solubility of CO<sub>2</sub>, so dissolved CO<sub>2</sub> continuously escapes (the soda &ldquo;goes flat&rdquo;). Resealing restores a higher CO<sub>2</sub> partial pressure (slowing the loss directly), and refrigerating lowers the temperature &mdash; since gas solubility increases as temperature decreases, cooling the soda helps it retain more dissolved CO<sub>2</sub> for longer.</p>`
+    },
+    { type:'challenge',
+      q:'Explain why oxygen solubility in lake water is an important concern for aquatic life during summer heat waves, connecting BOTH the temperature-dependence of gas solubility and the biological need for dissolved O<sub>2</sub>.',
+      solution:`<p>As lake water temperatures rise during a heat wave, the solubility of dissolved gases like O<sub>2</sub> in water DECREASES (the opposite trend from most solid solutes), since warmer water gives dissolved O<sub>2</sub> molecules enough kinetic energy to escape back into the atmosphere more readily.</p>
+      <p class="final">This means warmer water holds measurably less dissolved oxygen than cooler water at the same atmospheric O<sub>2</sub> partial pressure. Since fish and other aquatic organisms depend on dissolved O<sub>2</sub> for respiration, a heat wave can create a double stress: higher water temperatures increase organisms&rsquo; metabolic (oxygen) demand at the exact same time the water&rsquo;s capacity to hold dissolved oxygen is decreasing &mdash; sometimes leading to fish kills in warm, stagnant water.</p>`
+    }
+  ]},
+  { id:'concmass', label:'Expressing Concentration: Mass-Based Units', prefix:'C', questions:[
+    { type:'mcq',
+      q:'A solution is prepared by dissolving 15.0 g of NaCl in 235.0 g of water. What is the percent by mass of NaCl in this solution?',
+      choices:['15.0%','6.38%','6.00%','2.35%'],
+      correct:2,
+      explanation:'% mass = (mass solute / mass solution) &times; 100 = (15.0 g / 250.0 g) &times; 100 = 6.00%. (Mass of solution = mass solute + mass solvent = 15.0 + 235.0 = 250.0 g.) 6.38% comes from mistakenly dividing by the solvent mass alone instead of the total solution mass.'
+    },
+    { type:'mcq',
+      q:'A water sample contains 0.0048 g of lead per 1.00 L of water (density of the solution &asymp; 1.00 g/mL, so 1.00 L &asymp; 1000 g). Express this concentration in parts per million (ppm).',
+      choices:['0.0048 ppm','48 ppm','480 ppm','4.8 ppm'],
+      correct:3,
+      explanation:'ppm = (mass solute / mass solution) &times; 10<sup>6</sup> = (0.0048 g / 1000 g) &times; 10<sup>6</sup> = 4.8 ppm. This is a typical trace-level expression for water-quality contaminants.'
+    },
+    { type:'mcq',
+      q:'A sample of air contains 2.5 &times; 10<sup>&minus;7</sup> g of a pollutant per 1.00 g of air. Express this concentration in parts per billion (ppb).',
+      choices:['250 ppb','2.5 ppb','0.25 ppb','25,000 ppb'],
+      correct:0,
+      explanation:'ppb = (mass solute/mass sample) &times; 10<sup>9</sup> = (2.5&times;10<sup>&minus;7</sup> g / 1.00 g) &times; 10<sup>9</sup> = 250 ppb.'
+    },
+    { type:'mcq',
+      q:'A solution contains 2.00 mol of ethanol (C<sub>2</sub>H<sub>5</sub>OH) and 8.00 mol of water. What is the mole fraction of ethanol in this solution?',
+      choices:['0.250','0.200','0.800','2.00'],
+      correct:1,
+      explanation:'Mole fraction = moles of component / total moles of all components = 2.00 / (2.00 + 8.00) = 2.00/10.00 = 0.200.'
+    },
+    { type:'challenge',
+      q:'A solution is prepared by dissolving 8.00 g of glucose (C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, molar mass 180.16 g/mol) in 192.0 g of water. (a) Calculate the percent by mass of glucose. (b) Convert this concentration to ppm. (c) Calculate the mole fraction of glucose in the solution.',
+      solution:`<ol>
+        <li>Mass of solution = 8.00 + 192.0 = 200.0 g. %mass = (8.00/200.0) &times; 100 = 4.00%</li>
+        <li>ppm = (mass fraction) &times; 10<sup>6</sup> = 0.0400 &times; 10<sup>6</sup> = 40,000 ppm</li>
+        <li>mol glucose = 8.00/180.16 = 0.04440 mol; mol water = 192.0/18.02 = 10.655 mol; total mol = 10.699 mol</li>
+        <li>X<sub>glucose</sub> = 0.04440/10.699 = 0.00415</li>
+      </ol>
+      <p class="final">(a) 4.00% &middot; (b) 40,000 ppm &middot; (c) mole fraction glucose &asymp; 0.00415</p>`
+    },
+    { type:'challenge',
+      q:'A chemist needs to prepare 500.0 g of an aqueous solution with a lead concentration of exactly 12.0 ppm for a calibration standard. (a) Calculate the mass of lead (in grams) that must be dissolved. (b) If lead is added as lead(II) nitrate, Pb(NO<sub>3</sub>)<sub>2</sub> (molar mass 331.2 g/mol, molar mass Pb = 207.2 g/mol), calculate the mass of Pb(NO<sub>3</sub>)<sub>2</sub> needed to supply this much lead.',
+      solution:`<ol>
+        <li>mass Pb = (ppm/10<sup>6</sup>) &times; mass solution = (12.0&times;10<sup>&minus;6</sup>)(500.0) = 0.00600 g (6.00 mg)</li>
+        <li>mol Pb = 0.00600/207.2 = 2.897&times;10<sup>&minus;5</sup> mol</li>
+        <li>Since Pb(NO<sub>3</sub>)<sub>2</sub> supplies 1 Pb per formula unit, mol Pb(NO<sub>3</sub>)<sub>2</sub> needed = 2.897&times;10<sup>&minus;5</sup> mol</li>
+        <li>mass Pb(NO<sub>3</sub>)<sub>2</sub> = (2.897&times;10<sup>&minus;5</sup>)(331.2) = 9.59&times;10<sup>&minus;3</sup> g</li>
+      </ol>
+      <p class="final">(a) 6.00&times;10<sup>&minus;3</sup> g (6.00 mg) of Pb needed &middot; (b) 9.59&times;10<sup>&minus;3</sup> g (9.59 mg) of Pb(NO<sub>3</sub>)<sub>2</sub> needed to supply that much Pb</p>`
+    }
+  ]},
+  { id:'concmolar', label:'Expressing Concentration: Molarity & Molality', prefix:'M', questions:[
+    { type:'mcq',
+      q:'What is the molarity of a solution prepared by dissolving 2.50 mol of NaOH in enough water to make 1.750 L of solution?',
+      choices:['4.375 M','0.700 M','2.50 M','1.43 M'],
+      correct:3,
+      explanation:'Molarity = mol solute / L solution = 2.50 mol / 1.750 L = 1.43 M.'
+    },
+    { type:'mcq',
+      q:'What is the molality of a solution prepared by dissolving 0.400 mol of KBr in 250.0 g of water?',
+      choices:['1.60 m','0.100 m','0.625 m','1600 m'],
+      correct:0,
+      explanation:'Molality = mol solute / kg solvent = 0.400 mol / 0.2500 kg = 1.60 m. (Molality uses only the mass of SOLVENT, not the total solution mass &mdash; a key difference from molarity and % mass.)'
+    },
+    { type:'mcq',
+      q:'A solution is 15.0% NaCl by mass and has a density of 1.11 g/mL. What is the molarity of this solution? (molar mass NaCl = 58.44 g/mol)',
+      choices:['1.665 M','2.85 M','0.150 M','16.65 M'],
+      correct:1,
+      explanation:'Assume 1.00 L (1000 mL) of solution: mass of solution = 1000 mL &times; 1.11 g/mL = 1110 g. Mass of NaCl = 15.0% &times; 1110 g = 166.5 g. mol NaCl = 166.5 g / 58.44 g/mol = 2.850 mol. Molarity = 2.850 mol / 1.00 L = 2.85 M.'
+    },
+    { type:'mcq',
+      q:'How many mL of a 6.00 M HCl stock solution are needed to prepare 250.0 mL of a 1.50 M HCl solution by dilution?',
+      choices:['1000 mL','41.7 mL','62.5 mL','6.00 mL'],
+      correct:2,
+      explanation:'Using the dilution equation M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub>: V<sub>1</sub> = (M<sub>2</sub> &times; V<sub>2</sub>)/M<sub>1</sub> = (1.50 M &times; 250.0 mL)/6.00 M = 62.5 mL of the 6.00 M stock solution, then diluted with water to a final volume of 250.0 mL.'
+    },
+    { type:'challenge',
+      q:'A solution is prepared that is 20.0% H<sub>2</sub>SO<sub>4</sub> by mass, with a density of 1.14 g/mL. (molar mass H<sub>2</sub>SO<sub>4</sub> = 98.09 g/mol) (a) Calculate the molarity of this solution. (b) Calculate the molality of this solution.',
+      solution:`<ol>
+        <li>Assume 1.00 L (1000 mL) of solution: mass of solution = 1000 &times; 1.14 = 1140 g</li>
+        <li>mass H<sub>2</sub>SO<sub>4</sub> = 0.200 &times; 1140 = 228.0 g. mol H<sub>2</sub>SO<sub>4</sub> = 228.0/98.09 = 2.325 mol</li>
+        <li>Molarity = 2.325 mol/1.00 L = 2.33 M</li>
+        <li>mass water = 1140 &minus; 228.0 = 912.0 g = 0.9120 kg. Molality = 2.325/0.9120 = 2.55 m</li>
+      </ol>
+      <p class="final">(a) Molarity &asymp; 2.33 M &middot; (b) Molality &asymp; 2.55 m</p>`
+    },
+    { type:'challenge',
+      q:'A stock solution of 12.0 M HCl is available. (a) Describe, step by step, how to safely prepare 500.0 mL of a 0.500 M HCl solution using this stock and a volumetric flask. (b) Calculate the exact volume of stock solution required.',
+      solution:`<p>(a) Using M<sub>1</sub>V<sub>1</sub>=M<sub>2</sub>V<sub>2</sub>, calculate the required volume of the 12.0 M stock. Using a graduated cylinder or volumetric pipet, measure out that exact volume of the 12.0 M stock solution. Transfer it into a 500.0 mL volumetric flask partially filled with distilled water (adding acid TO water, never the reverse, for safety). Add distilled water up to the 500.0 mL calibration mark, then mix thoroughly.</p>
+      <ol><li>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub>/M<sub>1</sub> = (0.500 M &times; 500.0 mL)/12.0 M = 20.8 mL</li></ol>
+      <p class="final">(a) Dilute the measured stock volume in a 500.0 mL volumetric flask, adding acid to water and filling to the mark. (b) 20.8 mL of the 12.0 M stock solution is required.</p>`
+    }
+  ]},
+  { id:'vaporpressure', label:'Colligative Properties: Vapor Pressure Lowering', prefix:'V', questions:[
+    { type:'mcq',
+      q:'According to Raoult&rsquo;s Law, the vapor pressure of a solution containing a nonvolatile solute is calculated using which equation?',
+      choices:['P<sub>solution</sub> = X<sub>solvent</sub> &times; P&deg;<sub>solvent</sub>','P<sub>solution</sub> = X<sub>solute</sub> &times; P&deg;<sub>solvent</sub>','P<sub>solution</sub> = P&deg;<sub>solvent</sub> + X<sub>solute</sub>','P<sub>solution</sub> = P&deg;<sub>solvent</sub> / X<sub>solvent</sub>'],
+      correct:0,
+      explanation:'Raoult&rsquo;s Law states that the vapor pressure of a solution containing a nonvolatile solute equals the mole fraction of the SOLVENT multiplied by the pure solvent&rsquo;s vapor pressure: P<sub>solution</sub> = X<sub>solvent</sub> &times; P&deg;<sub>solvent</sub>. Since X<sub>solvent</sub> is always less than 1 for a true solution, the solution&rsquo;s vapor pressure is always lower than the pure solvent&rsquo;s.'
+    },
+    { type:'mcq',
+      q:'A solution contains 2.00 mol of a nonvolatile, nonelectrolyte solute and 18.0 mol of water. If pure water has a vapor pressure of 23.8 mmHg at 25&deg;C, what is the vapor pressure of this solution?',
+      choices:['23.8 mmHg','2.38 mmHg','21.4 mmHg','19.0 mmHg'],
+      correct:2,
+      explanation:'X<sub>water</sub> = 18.0/(18.0+2.00) = 0.900. P<sub>solution</sub> = X<sub>water</sub> &times; P&deg;<sub>water</sub> = 0.900 &times; 23.8 = 21.4 mmHg.'
+    },
+    { type:'mcq',
+      q:'A 1.00 m solution of NaCl (a strong electrolyte, i &asymp; 2) and a 1.00 m solution of glucose (a nonelectrolyte, i = 1) are prepared in water. Which solution would be expected to have the LOWER vapor pressure, and why?',
+      choices:['Glucose, because its larger molecules occupy more space in solution','Both have identical vapor pressure, since colligative properties depend only on molality, not particle identity','Neither &mdash; molecular solutes always lower vapor pressure more than ionic solutes','NaCl, because it dissociates into twice as many dissolved particles (Na<sup>+</sup> and Cl<sup>&minus;</sup>) per mole, lowering the solvent&rsquo;s mole fraction more than the same molality of a nonelectrolyte'],
+      correct:3,
+      explanation:'Colligative properties (like vapor pressure lowering) depend on the TOTAL NUMBER of dissolved particles, not their identity. Since NaCl dissociates into 2 ions per formula unit (van&rsquo;t Hoff factor i &asymp; 2), a 1.00 m NaCl solution produces roughly twice as many dissolved particles as a 1.00 m glucose solution (i = 1) &mdash; lowering the solvent&rsquo;s mole fraction, and thus its vapor pressure, more.'
+    },
+    { type:'mcq',
+      q:'Which best explains, at the molecular level, WHY dissolving a nonvolatile solute lowers a solvent&rsquo;s vapor pressure?',
+      choices:['The solute reacts chemically with the solvent, permanently destroying some solvent molecules','New solute-solvent intermolecular attractions form throughout the solution, and since these attractions must be partially overcome for a solvent molecule to escape into the vapor phase, they lower the solvent&rsquo;s overall escaping tendency','The solute increases the overall temperature of the solution, which somehow lowers vapor pressure','Vapor pressure is completely independent of solute particles and only depends on temperature'],
+      correct:1,
+      explanation:'Dissolving a solute introduces new solute-solvent intermolecular attractions (such as ion-dipole or dipole-dipole forces) throughout the solution, in addition to the solvent&rsquo;s own solvent-solvent attractions. A solvent molecule at the surface must overcome these attractive forces holding it in the liquid in order to escape into the vapor phase. Because some of a solvent molecule&rsquo;s neighbors are now solute particles pulling on it (rather than only other solvent molecules), its net attraction to the liquid is effectively stronger, reducing its tendency to escape and lowering the equilibrium vapor pressure above the solution.'
+    },
+    { type:'challenge',
+      q:'A solution is prepared by dissolving 50.0 g of sucrose (C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>, molar mass 342.3 g/mol, a nonvolatile nonelectrolyte) in 250.0 g of water. The vapor pressure of pure water at 25&deg;C is 23.8 mmHg. Calculate the vapor pressure of this solution at 25&deg;C.',
+      solution:`<ol>
+        <li>mol sucrose = 50.0/342.3 = 0.1461 mol</li>
+        <li>mol water = 250.0/18.02 = 13.87 mol</li>
+        <li>X<sub>water</sub> = 13.87/(13.87+0.1461) = 13.87/14.02 = 0.9896</li>
+        <li>P<sub>solution</sub> = 0.9896 &times; 23.8</li>
+      </ol>
+      <p class="final">Vapor pressure of the solution &asymp; 23.5 mmHg (a modest lowering of about 0.25 mmHg from pure water&rsquo;s 23.8 mmHg)</p>`
+    },
+    { type:'challenge',
+      q:'Explain why the van&rsquo;t Hoff factor (i) for MgCl<sub>2</sub> is expected to be close to 3 (rather than 1), and describe how this would affect the vapor pressure of an MgCl<sub>2</sub> solution compared to a glucose solution of the SAME molality.',
+      solution:`<p>MgCl<sub>2</sub> is a strong electrolyte that fully dissociates in water into one Mg<sup>2+</sup> ion and two Cl<sup>&minus;</sup> ions per formula unit: MgCl<sub>2</sub>(s) &rarr; Mg<sup>2+</sup>(aq) + 2Cl<sup>&minus;</sup>(aq). Since each formula unit produces 3 total dissolved ions, the van&rsquo;t Hoff factor (the ratio of moles of particles in solution to moles of formula units dissolved) is expected to be close to i = 3, assuming complete dissociation and no ion pairing.</p>
+      <p class="final">Compared to a glucose solution (i = 1) of the same molality, the MgCl<sub>2</sub> solution would have roughly 3 times as many total dissolved particles, producing a LOWER solvent mole fraction and therefore a LOWER vapor pressure than the glucose solution &mdash; since vapor pressure lowering is a colligative property that depends on total particle count, not solute identity.</p>`
+    }
+  ]},
+  { id:'colligative2', label:'Boiling Point, Freezing Point & Osmotic Pressure', prefix:'P', questions:[
+    { type:'mcq',
+      q:'Using &Delta;T<sub>b</sub> = iK<sub>b</sub>m, calculate the boiling point of a solution made by dissolving 2.00 mol of a nonvolatile, nonelectrolyte solute in 1000. g of water. (K<sub>b</sub> for water = 0.512 &deg;C/m)',
+      choices:['100.512&deg;C','98.976&deg;C','101.0&deg;C','102.0&deg;C'],
+      correct:2,
+      explanation:'molality = 2.00 mol / 1.000 kg = 2.00 m. &Delta;T<sub>b</sub> = i &times; K<sub>b</sub> &times; m = (1)(0.512)(2.00) = 1.024&deg;C (i=1 since the solute is a nonelectrolyte). Boiling point = 100.000 + 1.024 = 101.0&deg;C.'
+    },
+    { type:'mcq',
+      q:'Using &Delta;T<sub>f</sub> = iK<sub>f</sub>m, calculate the freezing point of a solution made by dissolving 1.50 mol of CaCl<sub>2</sub> (a strong electrolyte, i &asymp; 3) in 500.0 g of water. (K<sub>f</sub> for water = 1.86 &deg;C/m)',
+      choices:['&minus;5.58&deg;C','&minus;16.7&deg;C','&minus;1.86&deg;C','+16.7&deg;C'],
+      correct:1,
+      explanation:'molality = 1.50 mol/0.5000 kg = 3.00 m. &Delta;T<sub>f</sub> = i &times; K<sub>f</sub> &times; m = (3)(1.86)(3.00) = 16.74&deg;C. Freezing point = 0.000 &minus; 16.74 = &minus;16.7&deg;C (i=3 for CaCl<sub>2</sub>, since it dissociates into 1 Ca<sup>2+</sup> and 2 Cl<sup>&minus;</sup> ions per formula unit).'
+    },
+    { type:'mcq',
+      q:'Which best describes the direction of water flow across a semipermeable membrane separating pure water from a concentrated salt solution (osmosis)?',
+      choices:['Water flows from the pure water (lower solute concentration) into the salt solution (higher solute concentration), diluting it, until osmotic equilibrium is reached','Water flows from the salt solution into the pure water','Salt ions flow freely across the membrane, while water does not move at all','No net water movement occurs unless the membrane is first removed'],
+      correct:0,
+      explanation:'Osmosis is the net movement of SOLVENT (water) across a semipermeable membrane from a region of lower solute concentration (here, pure water) toward a region of higher solute concentration (the salt solution), acting to equalize concentration on both sides. The membrane allows water through but blocks the larger, dissolved solute particles.'
+    },
+    { type:'mcq',
+      q:'Using &pi; = MRT, calculate the osmotic pressure of a 0.0500 M nonelectrolyte solution at 37.0&deg;C (310. K, human body temperature). (R = 0.08206 L&middot;atm/mol&middot;K)',
+      choices:['0.0500 atm','25.4 atm','0.413 atm','1.27 atm'],
+      correct:3,
+      explanation:'&pi; = MRT = (0.0500 mol/L)(0.08206 L&middot;atm/mol&middot;K)(310. K) = 1.27 atm.'
+    },
+    { type:'challenge',
+      q:'A solution is prepared by dissolving 2.50 g of NaCl (a strong electrolyte, i &asymp; 2, molar mass 58.44 g/mol) and 5.00 g of sucrose (C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>, a nonelectrolyte, i = 1, molar mass 342.3 g/mol) &mdash; BOTH nonvolatile &mdash; in 100.0 g of water. Using K<sub>b</sub> = 0.512&deg;C/m, K<sub>f</sub> = 1.86&deg;C/m, and a pure water vapor pressure of 23.8 mmHg at 25&deg;C, calculate: (a) the vapor pressure of the solution at 25&deg;C, (b) the freezing point of the solution, and (c) the boiling point of the solution.',
+      solution:`<ol>
+        <li>mol NaCl = 2.50/58.44 = 0.04279 mol &rarr; dissociated particles = 0.04279 &times; 2 = 0.08558 mol</li>
+        <li>mol sucrose = 5.00/342.3 = 0.01461 mol &rarr; particles = 0.01461 &times; 1 = 0.01461 mol (does not dissociate)</li>
+        <li>Total dissolved particles = 0.08558 + 0.01461 = 0.10019 mol. mol water = 100.0/18.02 = 5.549 mol</li>
+        <li><strong>(a) Vapor pressure:</strong> X<sub>water</sub> = 5.549/(5.549+0.10019) = 5.549/5.649 = 0.9823. P<sub>solution</sub> = 0.9823 &times; 23.8 = 23.4 mmHg</li>
+        <li>For (b) and (c), find the &ldquo;effective total molality&rdquo; &mdash; the sum of i&times;m for each solute (mass water = 0.1000 kg): m<sub>NaCl</sub> = 0.04279/0.1000 = 0.4279 m, contributing i&times;m = 2(0.4279) = 0.8558; m<sub>sucrose</sub> = 0.01461/0.1000 = 0.1461 m, contributing i&times;m = 1(0.1461) = 0.1461</li>
+        <li>Sum of i&times;m = 0.8558 + 0.1461 = 1.0019</li>
+        <li><strong>(b) Freezing point:</strong> &Delta;T<sub>f</sub> = K<sub>f</sub> &times; &Sigma;(i&times;m) = 1.86 &times; 1.0019 = 1.86&deg;C. FP = 0.000 &minus; 1.86 = &minus;1.86&deg;C</li>
+        <li><strong>(c) Boiling point:</strong> &Delta;T<sub>b</sub> = K<sub>b</sub> &times; &Sigma;(i&times;m) = 0.512 &times; 1.0019 = 0.513&deg;C. BP = 100.000 + 0.513 = 100.51&deg;C</li>
+      </ol>
+      <p class="final">(a) Vapor pressure &asymp; 23.4 mmHg &middot; (b) Freezing point &asymp; &minus;1.86&deg;C &middot; (c) Boiling point &asymp; 100.51&deg;C</p>`
+    },
+    { type:'challenge',
+      q:'A solution is prepared by dissolving 4.18 g of a nonvolatile, nonelectrolyte solute (molar mass 186.0 g/mol) in enough water to make 527.6 mL of solution. Calculate the osmotic pressure of this solution at 22.0&deg;C (295 K). (R = 0.08206 L&middot;atm/mol&middot;K)',
+      solution:`<ol>
+        <li>mol solute = 4.18/186.0 = 0.02247 mol</li>
+        <li>Molarity = mol/L = 0.02247/0.5276 L = 0.04259 M</li>
+        <li>&pi; = MRT = (0.04259)(0.08206)(295)</li>
+      </ol>
+      <p class="final">Molarity &asymp; 0.0426 M &middot; Osmotic pressure &asymp; 1.03 atm</p>`
+    }
+  ]}
+];
+const state = {}; // key: "topicIndex-qIndex" -> boolean (currently correct)
+const attempts = {}; // key: "topicIndex-qIndex" -> number of wrong guesses so far
+let mcqTotal = 0;
+TOPICS.forEach(t => t.questions.forEach(q => { if(q.type==='mcq') mcqTotal++; }));
+document.getElementById('score-total').textContent = mcqTotal;
+
+function renderNav(){
+  const nav = document.getElementById('topic-nav');
+  nav.innerHTML = TOPICS.map((t,i) =>
+    `<button data-idx="${i}" class="${i===0?'active':''}">${t.prefix} &middot; ${t.label}</button>`
+  ).join('');
+  nav.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      nav.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.topic-section').forEach(s=>s.classList.remove('active'));
+      document.getElementById('section-'+btn.dataset.idx).classList.add('active');
+    });
+  });
+}
+
+function renderMain(){
+  const main = document.getElementById('main');
+  main.innerHTML = TOPICS.map((t,ti) => `
+    <section class="topic-section ${ti===0?'active':''}" id="section-${ti}">
+      <div class="topic-heading">
+        <span class="num mono">UNIT &middot; ${t.prefix}</span>
+        <h2>${t.label}</h2>
+      </div>
+      ${t.questions.map((q,qi)=> renderCard(q,ti,qi,t.prefix)).join('')}
+    </section>
+  `).join('');
+}
+
+function renderCard(q,ti,qi,prefix){
+  const tag = `${prefix}-${String(qi+1).padStart(2,'0')}`;
+  if(q.type==='mcq'){
+    return `
+    <div class="card" id="card-${ti}-${qi}">
+      <span class="tag mono">${tag}</span>
+      <p class="q-text">${q.q}</p>
+      <div class="choices">
+        ${q.choices.map((c,ci)=>`<button class="choice" data-ti="${ti}" data-qi="${qi}" data-ci="${ci}">${c}</button>`).join('')}
+      </div>
+      <div class="feedback" id="fb-${ti}-${qi}"></div>
+    </div>`;
+  } else {
+    return `
+    <div class="card challenge" id="card-${ti}-${qi}">
+      <span class="tag mono">${tag} &middot; challenge</span>
+      <p class="q-text">${q.q}</p>
+      <button class="reveal-btn" data-ti="${ti}" data-qi="${qi}">Reveal step-by-step solution</button>
+      <div class="solution" id="sol-${ti}-${qi}">${q.solution}</div>
+    </div>`;
+  }
+}
+
+function attachHandlers(){
+  document.querySelectorAll('.choice').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const ti = +btn.dataset.ti, qi = +btn.dataset.qi, ci = +btn.dataset.ci;
+      const q = TOPICS[ti].questions[qi];
+      const card = document.getElementById(`card-${ti}-${qi}`);
+      const fb = document.getElementById(`fb-${ti}-${qi}`);
+      const allChoices = card.querySelectorAll('.choice');
+      const key = ti+'-'+qi;
+
+      if(ci === q.correct){
+        allChoices.forEach(c=>c.disabled = true);
+        btn.classList.add('is-correct');
+        card.classList.add('correct'); card.classList.remove('incorrect');
+        fb.innerHTML = `<span class="label">Correct</span>${q.explanation}`;
+        fb.className = 'feedback show good';
+        if(!state[key]){ state[key] = true; updateGauge(); }
+      } else {
+        attempts[key] = (attempts[key] || 0) + 1;
+        btn.classList.add('is-incorrect');
+        btn.disabled = true; // that option is used up either way
+
+        if(attempts[key] < 2){
+          // first miss: no answer reveal, just prompt another try
+          fb.innerHTML = `<span class="label">Not quite</span>Give it one more try &mdash; think back through the setup before picking again.`;
+          fb.className = 'feedback show bad';
+        } else {
+          // second miss: reveal the correct answer and explanation
+          allChoices.forEach(c=>c.disabled = true);
+          allChoices[q.correct].classList.add('is-correct');
+          card.classList.add('incorrect'); card.classList.remove('correct');
+          fb.innerHTML = `<span class="label">Not quite</span>${q.explanation}`;
+          fb.className = 'feedback show bad';
+          state[key] = false;
+          updateGauge();
+        }
+      }
+    });
+  });
+  document.querySelectorAll('.reveal-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const ti = btn.dataset.ti, qi = btn.dataset.qi;
+      const sol = document.getElementById(`sol-${ti}-${qi}`);
+      const showing = sol.classList.toggle('show');
+      btn.textContent = showing ? 'Hide solution' : 'Reveal step-by-step solution';
+    });
+  });
+}
+
+function updateGauge(){
+  const correctCount = Object.values(state).filter(Boolean).length;
+  document.getElementById('score-num').textContent = correctCount;
+  const pct = mcqTotal ? correctCount / mcqTotal : 0;
+  const circumference = 188.5;
+  document.getElementById('gauge-fill').setAttribute('stroke-dashoffset', circumference - (circumference*pct));
+  const angle = -90 + (pct*180);
+  document.getElementById('needle').setAttribute('transform', `rotate(${angle} 75 78)`);
+}
+
+document.getElementById('reset-btn').addEventListener('click', ()=>{
+  Object.keys(state).forEach(k=>delete state[k]);
+  Object.keys(attempts).forEach(k=>delete attempts[k]);
+  renderMain();
+  attachHandlers();
+  updateGauge();
+  document.querySelectorAll('.reveal-btn').forEach(b=>b.textContent='Reveal step-by-step solution');
+});
+
+renderNav();
+renderMain();
+attachHandlers();
+updateGauge();
+</script>
+</body>
+</html>
